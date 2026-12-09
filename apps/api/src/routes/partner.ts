@@ -76,9 +76,11 @@ partnerRoutes.get("/vouchers", async (c) => {
     .select({
       code: vouchers.code,
       partnerTxId: vouchers.partnerTxId,
+      customerEmail: vouchers.customerEmail,
       amount: vouchers.amount,
       status: vouchers.status,
       claimedAt: vouchers.claimedAt,
+      createdAt: vouchers.createdAt,
       claimedByEmail: users.email,
     })
     .from(vouchers)
@@ -90,11 +92,58 @@ partnerRoutes.get("/vouchers", async (c) => {
   return c.json({ vouchers: list });
 });
 
+partnerRoutes.get("/transfers", async (c) => {
+  const actor = await getUserFromSessionToken(getCookie(c, SESSION_COOKIE));
+  if (!actor || actor.role !== "PARTNER") {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+
+  const [userRow] = await db
+    .select({ partnerId: users.partnerId })
+    .from(users)
+    .where(eq(users.id, actor.id))
+    .limit(1);
+
+  if (!userRow?.partnerId) {
+    return c.json({ error: "Akun partner belum terhubung" }, 404);
+  }
+
+  const list = await db
+    .select({
+      id: walletTransactions.id,
+      partnerTxId: walletTransactions.referenceId,
+      amount: walletTransactions.amount,
+      createdAt: walletTransactions.createdAt,
+      customerEmail: users.email,
+    })
+    .from(walletTransactions)
+    .innerJoin(wallets, eq(walletTransactions.walletId, wallets.id))
+    .innerJoin(users, eq(wallets.userId, users.id))
+    .where(
+      and(
+        eq(walletTransactions.partnerId, userRow.partnerId),
+        eq(walletTransactions.type, "DIRECT_TRANSFER")
+      )
+    )
+    .orderBy(desc(walletTransactions.createdAt))
+    .limit(50);
+
+  return c.json({ transfers: list });
+});
+
 const createVoucherSchema = z.object({
   partner_tx_id: z.string().min(3).max(128),
+  customer_email: z.string().email(),
   amount: z.number().int().positive(),
   expires_in_hours: z.number().int().min(1).max(720).optional(),
 });
+
+async function sendVoucherEmail(to: string, code: string, amount: number, expiresAt: Date) {
+  // shortcut: log ke console di dev; sambungkan ke Resend/SMTP di produksi
+  console.log(
+    `[EMAIL] Kirim kode voucher ${code} (Rp${amount.toLocaleString("id-ID")}, exp ${expiresAt.toISOString()}) ke ${to}`
+  );
+}
 
 partnerRoutes.post("/vouchers", async (c) => {
   const apiKey = c.req.header("x-api-key");
@@ -122,7 +171,7 @@ partnerRoutes.post("/vouchers", async (c) => {
   const parsed = createVoucherSchema.safeParse(JSON.parse(rawBody));
   if (!parsed.success) return c.json({ error: "Validation failed" }, 400);
 
-  const { partner_tx_id, amount, expires_in_hours } = parsed.data;
+  const { partner_tx_id, customer_email, amount, expires_in_hours } = parsed.data;
   const existing = await db
     .select()
     .from(vouchers)
@@ -147,11 +196,14 @@ partnerRoutes.post("/vouchers", async (c) => {
       partnerId: partner.id,
       code: generateVoucherCode("NYK"),
       partnerTxId: partner_tx_id,
+      customerEmail: customer_email.toLowerCase(),
       amount,
       status: "ACTIVE",
       expiresAt,
     })
     .returning();
+
+  await sendVoucherEmail(customer_email.toLowerCase(), created.code, created.amount, created.expiresAt);
 
   return c.json(
     {

@@ -64,6 +64,7 @@ export default function AdminDashboardPage() {
   const [uPhone, setUPhone] = useState("");
   const [uPassword, setUPassword] = useState("");
   const [uRole, setURole] = useState<"USER" | "PARTNER" | "ADMIN">("USER");
+  const [uPartnerId, setUPartnerId] = useState("");
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   async function loadOverview() {
@@ -164,6 +165,7 @@ export default function AdminDashboardPage() {
         phone: uPhone,
         password: uPassword,
         role: uRole,
+        partner_id: uRole === "PARTNER" && uPartnerId ? uPartnerId : undefined,
       }),
     });
     const data = await res.json();
@@ -456,6 +458,21 @@ export default function AdminDashboardPage() {
               <option value="PARTNER">Partner (PARTNER)</option>
               <option value="ADMIN">Admin (Khusus Superadmin)</option>
             </select>
+            {uRole === "PARTNER" && (
+              <select
+                value={uPartnerId}
+                onChange={(e) => setUPartnerId(e.target.value)}
+                required
+                className="w-full rounded-lg bg-[#FAF9F6] border border-[#D6D4CC] px-3 py-2 text-sm"
+              >
+                <option value="">-- Pilih Perusahaan Partner --</option>
+                {partners.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            )}
             <input
               type="text"
               required

@@ -101,6 +101,7 @@ export const vouchers = pgTable("vouchers", {
     .references(() => partners.id),
   code: text("code").notNull().unique(),
   partnerTxId: text("partner_tx_id").notNull(),
+  customerEmail: text("customer_email"),
   amount: bigint("amount", { mode: "number" }).notNull(),
   status: voucherStatusEnum("status").default("ACTIVE").notNull(),
   expiresAt: timestamp("expires_at").notNull(),

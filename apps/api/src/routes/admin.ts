@@ -147,6 +147,68 @@ adminRoutes.patch("/partners/:id/status", async (c) => {
   return c.json({ id, status });
 });
 
+const updatePartnerSchema = z.object({
+  name: z.string().min(2).max(100).optional(),
+  point_rate: z.number().positive().optional(),
+  status: z.enum(["ACTIVE", "SUSPENDED"]).optional(),
+});
+
+adminRoutes.patch("/partners/:id", async (c) => {
+  const actor = c.get("actor" as never) as { id: string; role: "ADMIN" | "SUPERADMIN" };
+  const id = c.req.param("id");
+  const body = await c.req.json().catch(() => null);
+  const parsed = updatePartnerSchema.safeParse(body);
+  if (!parsed.success) return c.json({ error: "Payload tidak valid" }, 400);
+
+  const updates: Partial<typeof partners.$inferInsert> = {};
+  if (parsed.data.name !== undefined) updates.name = parsed.data.name;
+  if (parsed.data.point_rate !== undefined) updates.pointRate = parsed.data.point_rate.toFixed(4);
+  if (parsed.data.status !== undefined) updates.status = parsed.data.status;
+
+  const [updated] = await db
+    .update(partners)
+    .set(updates)
+    .where(eq(partners.id, id))
+    .returning();
+
+  if (!updated) return c.json({ error: "Partner tidak ditemukan" }, 404);
+
+  await db.insert(auditLogs).values({
+    actorId: actor.id,
+    actorRole: actor.role,
+    action: "UPDATE_PARTNER",
+    targetType: "PARTNER",
+    targetId: id,
+    metadata: JSON.stringify(updates),
+    ipAddress: c.req.header("x-forwarded-for") ?? null,
+  });
+
+  return c.json({ partner: updated });
+});
+
+adminRoutes.delete("/partners/:id", async (c) => {
+  const actor = c.get("actor" as never) as { id: string; role: "ADMIN" | "SUPERADMIN" };
+  const id = c.req.param("id");
+  const [suspended] = await db
+    .update(partners)
+    .set({ status: "SUSPENDED" })
+    .where(eq(partners.id, id))
+    .returning({ id: partners.id });
+
+  if (!suspended) return c.json({ error: "Partner tidak ditemukan" }, 404);
+
+  await db.insert(auditLogs).values({
+    actorId: actor.id,
+    actorRole: actor.role,
+    action: "SUSPEND_PARTNER",
+    targetType: "PARTNER",
+    targetId: id,
+    ipAddress: c.req.header("x-forwarded-for") ?? null,
+  });
+
+  return c.json({ id, status: "SUSPENDED" });
+});
+
 adminRoutes.post("/vouchers/:code/revoke", async (c) => {
   const actor = c.get("actor" as never) as { id: string; role: "ADMIN" | "SUPERADMIN" };
   if (!hasPermission(actor.role, "admin:vouchers_revoke")) {
