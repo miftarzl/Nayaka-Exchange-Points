@@ -1,10 +1,10 @@
 import Link from "next/link";
+import Image from "next/image";
 import {
   Wallet,
   ShieldCheck,
   Building2,
   UserCog,
-  ArrowLeftRight,
   Lock,
 } from "lucide-react";
 import type { UserRole } from "@/lib/rbac";
@@ -61,9 +61,13 @@ export function DashboardShell({
       <aside className="w-full md:w-64 border-b md:border-b-0 md:border-r border-[#E4E2DC] bg-white p-5 flex flex-col justify-between">
         <div>
           <Link href="/" className="flex items-center gap-3 mb-8 group">
-            <div className="h-9 w-9 rounded-lg bg-[#141413] flex items-center justify-center group-hover:bg-emerald-800 transition-colors">
-              <ArrowLeftRight className="h-4 w-4 text-white" />
-            </div>
+            <Image
+              src="/logo.png"
+              alt="Nayaka Exchange Logo"
+              width={36}
+              height={36}
+              className="h-9 w-9 rounded-lg object-contain"
+            />
             <div>
               <p className="font-semibold text-sm tracking-tight text-[#141413]">
                 Nayaka Exchange

@@ -8,7 +8,14 @@ import { verifyPassword, createSession } from "@/lib/auth";
 const loginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(6),
+  portal: z.enum(["USER", "PARTNER", "ADMIN"]).default("USER"),
 });
+
+const PORTAL_ALLOWED_ROLES: Record<"USER" | "PARTNER" | "ADMIN", string[]> = {
+  USER: ["USER"],
+  PARTNER: ["PARTNER"],
+  ADMIN: ["ADMIN", "SUPERADMIN"],
+};
 
 // shortcut: in-memory rate limit per IP; di produksi gunakan Redis untuk multi-instance
 const loginAttempts = new Map<string, { count: number; resetAt: number }>();
@@ -43,6 +50,13 @@ export async function POST(req: NextRequest) {
     const nextCount = record && record.resetAt > now ? record.count + 1 : 1;
     loginAttempts.set(ip, { count: nextCount, resetAt: now + WINDOW_MS });
     return NextResponse.json({ error: "Email atau password salah" }, { status: 401 });
+  }
+
+  if (!PORTAL_ALLOWED_ROLES[parsed.data.portal].includes(user.role)) {
+    return NextResponse.json(
+      { error: "Akun Anda tidak memiliki akses ke portal login ini." },
+      { status: 403 }
+    );
   }
 
   loginAttempts.delete(ip);
