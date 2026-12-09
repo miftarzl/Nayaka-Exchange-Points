@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { Hono } from "hono";
 import { getCookie } from "hono/cookie";
 import { z } from "zod";
-import { eq, desc, sql } from "drizzle-orm";
+import { eq, and, desc, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   withdrawals,
@@ -16,6 +16,9 @@ import {
 } from "@/db/schema";
 import { getUserFromSessionToken, hashPassword, SESSION_COOKIE } from "@/lib/auth";
 import { hasPermission } from "@/lib/rbac";
+import { generateVoucherCode } from "@/lib/security";
+import { uploadPrivateDocument } from "@/lib/r2";
+import { sendVoucherEmail } from "@/lib/mailer";
 
 export const adminRoutes = new Hono();
 
@@ -209,6 +212,93 @@ adminRoutes.delete("/partners/:id", async (c) => {
   return c.json({ id, status: "SUSPENDED" });
 });
 
+adminRoutes.post("/partners/:id/rotate-key", async (c) => {
+  const actor = c.get("actor" as never) as { id: string; role: "ADMIN" | "SUPERADMIN" };
+  const id = c.req.param("id");
+  const newApiKey = `nyk_live_${crypto.randomBytes(12).toString("hex")}`;
+  const newApiSecret = crypto.randomBytes(24).toString("hex");
+
+  const [updated] = await db
+    .update(partners)
+    .set({ apiKey: newApiKey, apiSecretHash: newApiSecret })
+    .where(eq(partners.id, id))
+    .returning({ id: partners.id, name: partners.name, apiKey: partners.apiKey });
+
+  if (!updated) return c.json({ error: "Partner tidak ditemukan" }, 404);
+
+  await db.insert(auditLogs).values({
+    actorId: actor.id,
+    actorRole: actor.role,
+    action: "ROTATE_PARTNER_API_KEY",
+    targetType: "PARTNER",
+    targetId: id,
+    metadata: JSON.stringify({ new_api_key: newApiKey }),
+    ipAddress: c.req.header("x-forwarded-for") ?? null,
+  });
+
+  return c.json({ partner: updated, api_secret_once: newApiSecret });
+});
+
+adminRoutes.get("/partners/:id/preview", async (c) => {
+  const partnerId = c.req.param("id");
+  const [partner] = await db
+    .select({
+      id: partners.id,
+      name: partners.name,
+      apiKey: partners.apiKey,
+      pointRate: partners.pointRate,
+      status: partners.status,
+    })
+    .from(partners)
+    .where(eq(partners.id, partnerId))
+    .limit(1);
+
+  if (!partner) return c.json({ error: "Partner tidak ditemukan" }, 404);
+
+  const [partnerVouchers, partnerTransfers] = await Promise.all([
+    db
+      .select({
+        code: vouchers.code,
+        partnerTxId: vouchers.partnerTxId,
+        customerEmail: vouchers.customerEmail,
+        amount: vouchers.amount,
+        status: vouchers.status,
+        createdAt: vouchers.createdAt,
+        claimedByEmail: users.email,
+      })
+      .from(vouchers)
+      .leftJoin(users, eq(vouchers.claimedBy, users.id))
+      .where(eq(vouchers.partnerId, partnerId))
+      .orderBy(desc(vouchers.createdAt))
+      .limit(50),
+    db
+      .select({
+        id: walletTransactions.id,
+        partnerTxId: walletTransactions.referenceId,
+        amount: walletTransactions.amount,
+        createdAt: walletTransactions.createdAt,
+        customerEmail: users.email,
+      })
+      .from(walletTransactions)
+      .innerJoin(wallets, eq(walletTransactions.walletId, wallets.id))
+      .innerJoin(users, eq(wallets.userId, users.id))
+      .where(
+        and(
+          eq(walletTransactions.partnerId, partnerId),
+          eq(walletTransactions.type, "DIRECT_TRANSFER")
+        )
+      )
+      .orderBy(desc(walletTransactions.createdAt))
+      .limit(50),
+  ]);
+
+  return c.json({
+    partner,
+    vouchers: partnerVouchers,
+    transfers: partnerTransfers,
+  });
+});
+
 adminRoutes.post("/vouchers/:code/revoke", async (c) => {
   const actor = c.get("actor" as never) as { id: string; role: "ADMIN" | "SUPERADMIN" };
   if (!hasPermission(actor.role, "admin:vouchers_revoke")) {
@@ -235,6 +325,80 @@ adminRoutes.post("/vouchers/:code/revoke", async (c) => {
   });
 
   return c.json({ code, status: "REVOKED" });
+});
+
+adminRoutes.post("/vouchers/:code/resend", async (c) => {
+  const actor = c.get("actor" as never) as { id: string; role: "ADMIN" | "SUPERADMIN" };
+  const oldCode = c.req.param("code").toUpperCase();
+
+  const result = await db.transaction(async (tx) => {
+    const locked = await tx.execute(
+      sql`SELECT id, partner_id, partner_tx_id, customer_email, amount, status FROM vouchers WHERE code = ${oldCode} FOR UPDATE`
+    );
+    const oldV = locked[0] as
+      | {
+          id: string;
+          partner_id: string;
+          partner_tx_id: string;
+          customer_email: string | null;
+          amount: number;
+          status: string;
+        }
+      | undefined;
+
+    if (!oldV) return { error: "Voucher tidak ditemukan", status: 404 as const };
+    if (oldV.status === "CLAIMED") {
+      return { error: "Voucher sudah diklaim, tidak dapat dikirim ulang", status: 409 as const };
+    }
+    if (!oldV.customer_email) {
+      return { error: "Email customer tidak tersedia pada voucher ini", status: 400 as const };
+    }
+
+    await tx
+      .update(vouchers)
+      .set({ status: "REVOKED" })
+      .where(eq(vouchers.id, oldV.id));
+
+    const newCode = generateVoucherCode("NYK");
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // Batas klaim 10 menit
+    const [created] = await tx
+      .insert(vouchers)
+      .values({
+        partnerId: oldV.partner_id,
+        code: newCode,
+        partnerTxId: oldV.partner_tx_id,
+        customerEmail: oldV.customer_email,
+        amount: Number(oldV.amount),
+        status: "ACTIVE",
+        expiresAt,
+      })
+      .returning();
+
+    await tx.insert(auditLogs).values({
+      actorId: actor.id,
+      actorRole: actor.role,
+      action: "RESEND_VOUCHER_EMAIL",
+      targetType: "VOUCHER",
+      targetId: created.id,
+      metadata: JSON.stringify({ old_code: oldCode, new_code: newCode }),
+      ipAddress: c.req.header("x-forwarded-for") ?? null,
+    });
+
+    return { created, status: 201 as const };
+  });
+
+  if ("error" in result) return c.json({ error: result.error }, result.status);
+  await sendVoucherEmail(
+    result.created.customerEmail!,
+    result.created.code,
+    result.created.amount,
+    result.created.expiresAt
+  );
+  return c.json({
+    old_code: oldCode,
+    new_code: result.created.code,
+    status: "ACTIVE",
+  });
 });
 
 const processSchema = z.object({
@@ -318,6 +482,22 @@ adminRoutes.post("/withdrawals/:id/process", async (c) => {
 
   if ("error" in result) return c.json({ error: result.error }, result.status);
   return c.json({ id, status: result.nextStatus });
+});
+
+adminRoutes.post("/withdrawals/:id/proof", async (c) => {
+  const id = c.req.param("id");
+  const body = await c.req.json().catch(() => null);
+  const base64Data = typeof body?.file_base64 === "string" ? body.file_base64 : "";
+  const contentType = typeof body?.content_type === "string" ? body.content_type : "image/png";
+
+  if (!base64Data) return c.json({ error: "file_base64 wajib diisi" }, 400);
+
+  const key = `withdrawals/${id}-${Date.now()}.png`;
+  const buffer = Buffer.from(base64Data, "base64");
+  await uploadPrivateDocument(key, buffer, contentType);
+
+  await db.update(withdrawals).set({ proofR2Key: key }).where(eq(withdrawals.id, id));
+  return c.json({ proof_r2_key: key });
 });
 
 // --- CRUD Manajemen User (Customer, Partner, Admin) ---

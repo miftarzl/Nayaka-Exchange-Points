@@ -187,7 +187,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 19008,
+      "htmlSize": 19616,
       "experimentalPPR": true,
       "experimentalBypassFor": [
         {
@@ -223,7 +223,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 19677,
+      "htmlSize": 21852,
       "experimentalPPR": true,
       "experimentalBypassFor": [
         {
@@ -259,7 +259,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 18565,
+      "htmlSize": 18427,
       "experimentalPPR": true,
       "experimentalBypassFor": [
         {
@@ -295,7 +295,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 17168,
+      "htmlSize": 17840,
       "experimentalPPR": true,
       "experimentalBypassFor": [
         {
@@ -331,7 +331,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 18420,
+      "htmlSize": 19017,
       "experimentalPPR": true,
       "experimentalBypassFor": [
         {
@@ -494,6 +494,42 @@
       "srcRoute": "/partner/login",
       "dataRoute": "/partner/login.rsc",
       "prefetchDataRoute": "/partner/login.rsc",
+      "allowHeader": [
+        "host",
+        "x-matched-path",
+        "x-prerender-revalidate",
+        "x-prerender-revalidate-if-generated",
+        "x-next-revalidated-tags",
+        "x-next-revalidate-tag-token"
+      ]
+    },
+    "/register": {
+      "renderingMode": "PARTIALLY_STATIC",
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 9501,
+      "experimentalPPR": true,
+      "experimentalBypassFor": [
+        {
+          "type": "header",
+          "key": "next-action"
+        },
+        {
+          "type": "header",
+          "key": "content-type",
+          "value": "multipart/form-data;.*"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(?:[\\w-]-Google|Google-[\\w-]|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight).*"
+        }
+      ],
+      "initialRevalidateSeconds": false,
+      "srcRoute": "/register",
+      "dataRoute": "/register.rsc",
+      "prefetchDataRoute": "/register.rsc",
       "allowHeader": [
         "host",
         "x-matched-path",

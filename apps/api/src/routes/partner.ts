@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { partners, vouchers, users, walletTransactions, wallets, auditLogs } from "@/db/schema";
 import { generateVoucherCode, verifyHmacSignature } from "@/lib/security";
 import { getUserFromSessionToken, SESSION_COOKIE } from "@/lib/auth";
+import { sendVoucherEmail } from "@/lib/mailer";
 
 export const partnerRoutes = new Hono();
 
@@ -131,19 +132,99 @@ partnerRoutes.get("/transfers", async (c) => {
   return c.json({ transfers: list });
 });
 
+partnerRoutes.post("/vouchers/:code/resend", async (c) => {
+  const actor = await getUserFromSessionToken(getCookie(c, SESSION_COOKIE));
+  if (!actor || actor.role !== "PARTNER") {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+
+  const [userRow] = await db
+    .select({ partnerId: users.partnerId })
+    .from(users)
+    .where(eq(users.id, actor.id))
+    .limit(1);
+
+  if (!userRow?.partnerId) {
+    return c.json({ error: "Akun partner belum terhubung" }, 404);
+  }
+
+  const oldCode = c.req.param("code").toUpperCase();
+  const result = await db.transaction(async (tx) => {
+    const locked = await tx.execute(
+      sql`SELECT id, partner_id, partner_tx_id, customer_email, amount, status FROM vouchers WHERE code = ${oldCode} AND partner_id = ${userRow.partnerId} FOR UPDATE`
+    );
+    const oldV = locked[0] as
+      | {
+          id: string;
+          partner_id: string;
+          partner_tx_id: string;
+          customer_email: string | null;
+          amount: number;
+          status: string;
+        }
+      | undefined;
+
+    if (!oldV) return { error: "Voucher tidak ditemukan", status: 404 as const };
+    if (oldV.status === "CLAIMED") {
+      return { error: "Voucher sudah diklaim, tidak dapat dikirim ulang", status: 409 as const };
+    }
+    if (!oldV.customer_email) {
+      return { error: "Email customer tidak tersedia pada voucher ini", status: 400 as const };
+    }
+
+    await tx
+      .update(vouchers)
+      .set({ status: "REVOKED" })
+      .where(eq(vouchers.id, oldV.id));
+
+    const newCode = generateVoucherCode("NYK");
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // Batas klaim 10 menit
+    const [created] = await tx
+      .insert(vouchers)
+      .values({
+        partnerId: oldV.partner_id,
+        code: newCode,
+        partnerTxId: oldV.partner_tx_id,
+        customerEmail: oldV.customer_email,
+        amount: Number(oldV.amount),
+        status: "ACTIVE",
+        expiresAt,
+      })
+      .returning();
+
+    await tx.insert(auditLogs).values({
+      actorId: actor.id,
+      actorRole: actor.role,
+      action: "RESEND_VOUCHER_EMAIL",
+      targetType: "VOUCHER",
+      targetId: created.id,
+      metadata: JSON.stringify({ old_code: oldCode, new_code: newCode }),
+      ipAddress: c.req.header("x-forwarded-for") ?? null,
+    });
+
+    return { created, status: 201 as const };
+  });
+
+  if ("error" in result) return c.json({ error: result.error }, result.status);
+  await sendVoucherEmail(
+    result.created.customerEmail!,
+    result.created.code,
+    result.created.amount,
+    result.created.expiresAt
+  );
+  return c.json({
+    old_code: oldCode,
+    new_code: result.created.code,
+    status: "ACTIVE",
+  });
+});
+
 const createVoucherSchema = z.object({
   partner_tx_id: z.string().min(3).max(128),
   customer_email: z.string().email(),
   amount: z.number().int().positive(),
   expires_in_hours: z.number().int().min(1).max(720).optional(),
 });
-
-async function sendVoucherEmail(to: string, code: string, amount: number, expiresAt: Date) {
-  // shortcut: log ke console di dev; sambungkan ke Resend/SMTP di produksi
-  console.log(
-    `[EMAIL] Kirim kode voucher ${code} (Rp${amount.toLocaleString("id-ID")}, exp ${expiresAt.toISOString()}) ke ${to}`
-  );
-}
 
 partnerRoutes.post("/vouchers", async (c) => {
   const apiKey = c.req.header("x-api-key");
@@ -188,8 +269,7 @@ partnerRoutes.post("/vouchers", async (c) => {
     });
   }
 
-  const hours = expires_in_hours ?? Number(partner.defaultExpiryHours);
-  const expiresAt = new Date(Date.now() + hours * 3600 * 1000);
+  const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // Batas klaim 10 menit
   const [created] = await db
     .insert(vouchers)
     .values({

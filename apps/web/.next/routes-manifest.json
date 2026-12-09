@@ -106,6 +106,12 @@
       "regex": "^/partner/login(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/partner/login(?:/)?$"
+    },
+    {
+      "page": "/register",
+      "regex": "^/register(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/register(?:/)?$"
     }
   ],
   "dataRoutes": [],

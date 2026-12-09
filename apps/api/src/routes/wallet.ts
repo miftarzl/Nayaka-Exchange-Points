@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { getCookie } from "hono/cookie";
 import { z } from "zod";
-import { eq, and, sql } from "drizzle-orm";
+import { eq, and, desc, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   vouchers,
@@ -32,6 +32,106 @@ walletRoutes.use("/*", async (c, next) => {
 
 const claimSchema = z.object({
   code: z.string().min(8).max(32),
+});
+
+walletRoutes.get("/me", async (c) => {
+  const sessionUser = c.get("user" as never) as { id: string; fullName: string; email: string };
+  const [wallet] = await db
+    .select()
+    .from(wallets)
+    .where(eq(wallets.userId, sessionUser.id))
+    .limit(1);
+
+  const [banks, txs, wds] = await Promise.all([
+    db
+      .select({
+        id: bankAccounts.id,
+        bankCode: bankAccounts.bankCode,
+        accountNumberMasked: bankAccounts.accountNumberMasked,
+        accountHolderName: bankAccounts.accountHolderName,
+        isVerified: bankAccounts.isVerified,
+      })
+      .from(bankAccounts)
+      .where(eq(bankAccounts.userId, sessionUser.id)),
+    wallet
+      ? db
+          .select({
+            id: walletTransactions.id,
+            type: walletTransactions.type,
+            amount: walletTransactions.amount,
+            balanceAfter: walletTransactions.balanceAfter,
+            referenceId: walletTransactions.referenceId,
+            createdAt: walletTransactions.createdAt,
+          })
+          .from(walletTransactions)
+          .where(eq(walletTransactions.walletId, wallet.id))
+          .orderBy(desc(walletTransactions.createdAt))
+          .limit(20)
+      : Promise.resolve([]),
+    db
+      .select({
+        id: withdrawals.id,
+        amount: withdrawals.amount,
+        netAmount: withdrawals.netAmount,
+        status: withdrawals.status,
+        createdAt: withdrawals.createdAt,
+      })
+      .from(withdrawals)
+      .where(eq(withdrawals.userId, sessionUser.id))
+      .orderBy(desc(withdrawals.createdAt))
+      .limit(10),
+  ]);
+
+  return c.json({
+    user: sessionUser,
+    balance: wallet ? Number(wallet.balance) : 0,
+    bankAccounts: banks,
+    transactions: txs,
+    withdrawals: wds,
+  });
+});
+
+const addBankSchema = z.object({
+  bank_code: z.string().min(2).max(20),
+  account_number: z.string().min(6).max(30),
+  account_holder_name: z.string().min(2).max(100),
+});
+
+walletRoutes.post("/bank-accounts", async (c) => {
+  const sessionUser = c.get("user" as never) as { id: string; fullName: string };
+  const body = await c.req.json().catch(() => null);
+  const parsed = addBankSchema.safeParse(body);
+  if (!parsed.success) return c.json({ error: "Data rekening tidak valid" }, 400);
+
+  if (!isAccountNameMatched(sessionUser.fullName, parsed.data.account_holder_name)) {
+    return c.json(
+      { error: "Nama pemilik rekening wajib sesuai dengan nama akun Nayaka Anda." },
+      403
+    );
+  }
+
+  const num = parsed.data.account_number.trim();
+  const masked = `•••• ${num.slice(-4)}`;
+
+  const [created] = await db
+    .insert(bankAccounts)
+    .values({
+      userId: sessionUser.id,
+      bankCode: parsed.data.bank_code.toUpperCase(),
+      accountNumberEncrypted: num, // shortcut: simpan terenkripsi AES-256-GCM di produksi
+      accountNumberMasked: masked,
+      accountHolderName: parsed.data.account_holder_name.trim(),
+      isVerified: true,
+    })
+    .returning({
+      id: bankAccounts.id,
+      bankCode: bankAccounts.bankCode,
+      accountNumberMasked: bankAccounts.accountNumberMasked,
+      accountHolderName: bankAccounts.accountHolderName,
+      isVerified: bankAccounts.isVerified,
+    });
+
+  return c.json({ bankAccount: created }, 201);
 });
 
 walletRoutes.post("/claim", async (c) => {

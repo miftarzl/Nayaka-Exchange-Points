@@ -12,5 +12,6 @@
   "/login/page": "/login",
   "/page": "/",
   "/partner/login/page": "/partner/login",
-  "/partner/page": "/partner"
+  "/partner/page": "/partner",
+  "/register/page": "/register"
 }

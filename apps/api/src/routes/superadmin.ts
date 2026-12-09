@@ -159,3 +159,21 @@ superadminRoutes.delete("/admins/:id", async (c) => {
 
   return c.json({ id, isActive: false });
 });
+
+superadminRoutes.get("/audit-logs", async (c) => {
+  const logs = await db
+    .select({
+      id: auditLogs.id,
+      actorRole: auditLogs.actorRole,
+      action: auditLogs.action,
+      targetType: auditLogs.targetType,
+      targetId: auditLogs.targetId,
+      ipAddress: auditLogs.ipAddress,
+      createdAt: auditLogs.createdAt,
+    })
+    .from(auditLogs)
+    .orderBy(desc(auditLogs.createdAt))
+    .limit(50);
+
+  return c.json({ logs });
+});

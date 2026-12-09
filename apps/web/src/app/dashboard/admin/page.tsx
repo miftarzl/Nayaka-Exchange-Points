@@ -11,6 +11,7 @@ import {
   Ticket,
   Plus,
   Users,
+  Eye,
 } from "lucide-react";
 
 interface WithdrawalItem {
@@ -52,11 +53,20 @@ interface UserItem {
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
 export default function AdminDashboardPage() {
-  const [tab, setTab] = useState<"withdrawals" | "partners" | "vouchers" | "users">("withdrawals");
+  const [tab, setTab] = useState<
+    "withdrawals" | "partners" | "vouchers" | "users" | "partner_preview"
+  >("withdrawals");
   const [withdrawals, setWithdrawals] = useState<WithdrawalItem[]>([]);
   const [partners, setPartners] = useState<PartnerItem[]>([]);
   const [vouchers, setVouchers] = useState<VoucherItem[]>([]);
   const [usersList, setUsersList] = useState<UserItem[]>([]);
+  const [previewPartnerId, setPreviewPartnerId] = useState("");
+  const [previewVouchers, setPreviewVouchers] = useState<
+    { code: string; partnerTxId: string; customerEmail: string | null; claimedByEmail: string | null; amount: number; status: string; createdAt: string }[]
+  >([]);
+  const [previewTransfers, setPreviewTransfers] = useState<
+    { id: string; partnerTxId: string; customerEmail: string; amount: number; createdAt: string }[]
+  >([]);
   const [partnerName, setPartnerName] = useState("");
   const [partnerRate, setPartnerRate] = useState("100");
   const [uName, setUName] = useState("");
@@ -141,6 +151,48 @@ export default function AdminDashboardPage() {
     if (res.ok) loadOverview();
   }
 
+  async function handleEditPartner(p: PartnerItem) {
+    const newName = window.prompt("Nama Partner baru:", p.name);
+    if (!newName) return;
+    const newRateStr = window.prompt("Kurs 1 Poin (IDR):", String(Number(p.pointRate)));
+    if (!newRateStr) return;
+    const res = await fetch(`${API_BASE}/api/v1/admin/partners/${p.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ name: newName, point_rate: Number(newRateStr) || 1 }),
+    });
+    if (res.ok) {
+      setStatusMsg(`Partner "${newName}" berhasil diperbarui.`);
+      loadOverview();
+    }
+  }
+
+  async function handleRotatePartnerKey(p: PartnerItem) {
+    const res = await fetch(`${API_BASE}/api/v1/admin/partners/${p.id}/rotate-key`, {
+      method: "POST",
+      credentials: "include",
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setStatusMsg(
+        `API Key baru untuk ${p.name}: ${data.partner.apiKey} | Secret: ${data.api_secret_once}`
+      );
+      loadOverview();
+    }
+  }
+
+  async function handleDeletePartner(p: PartnerItem) {
+    const res = await fetch(`${API_BASE}/api/v1/admin/partners/${p.id}`, {
+      method: "DELETE",
+      credentials: "include",
+    });
+    if (res.ok) {
+      setStatusMsg(`Partner "${p.name}" dinonaktifkan (SUSPENDED).`);
+      loadOverview();
+    }
+  }
+
   async function handleRevokeVoucher(code: string) {
     const res = await fetch(`${API_BASE}/api/v1/admin/vouchers/${code}/revoke`, {
       method: "POST",
@@ -191,6 +243,23 @@ export default function AdminDashboardPage() {
     if (res.ok) loadOverview();
   }
 
+  async function handleSelectPreviewPartner(partnerId: string) {
+    setPreviewPartnerId(partnerId);
+    if (!partnerId) {
+      setPreviewVouchers([]);
+      setPreviewTransfers([]);
+      return;
+    }
+    const res = await fetch(`${API_BASE}/api/v1/admin/partners/${partnerId}/preview`, {
+      credentials: "include",
+    });
+    if (res.ok) {
+      const data = await res.json();
+      setPreviewVouchers(data.vouchers ?? []);
+      setPreviewTransfers(data.transfers ?? []);
+    }
+  }
+
   return (
     <DashboardShell
       role="ADMIN"
@@ -239,6 +308,7 @@ export default function AdminDashboardPage() {
           { id: "partners", label: "Manajemen Partner", icon: Building2 },
           { id: "vouchers", label: "Monitoring Voucher", icon: Ticket },
           { id: "users", label: "Manajemen User", icon: Users },
+          { id: "partner_preview", label: "Preview Data Partner", icon: Eye },
         ].map((t) => {
           const Icon = t.icon;
           const active = tab === t.id;
@@ -364,7 +434,7 @@ export default function AdminDashboardPage() {
             </button>
           </form>
 
-          <div className="lg:col-span-2 rounded-xl border border-[#E4E2DC] bg-white overflow-hidden">
+          <div className="lg:col-span-2 rounded-xl border border-[#E4E2DC] bg-white overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-[#FAF9F6] text-[#6B6A65] border-b border-[#E4E2DC]">
                 <tr>
@@ -372,6 +442,7 @@ export default function AdminDashboardPage() {
                   <th className="px-6 py-3 font-medium">API Key</th>
                   <th className="px-6 py-3 font-medium">Kurs</th>
                   <th className="px-6 py-3 font-medium">Status</th>
+                  <th className="px-6 py-3 font-medium">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E4E2DC]">
@@ -393,6 +464,28 @@ export default function AdminDashboardPage() {
                       >
                         {p.status}
                       </button>
+                    </td>
+                    <td className="px-6 py-3.5">
+                      <div className="flex items-center gap-1.5 whitespace-nowrap">
+                        <button
+                          onClick={() => handleEditPartner(p)}
+                          className="px-2.5 py-1 rounded-md text-[11px] font-medium bg-[#FAF9F6] border border-[#D6D4CC] hover:border-[#141413] transition-colors"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          onClick={() => handleRotatePartnerKey(p)}
+                          className="px-2.5 py-1 rounded-md text-[11px] font-medium bg-[#141413] text-white hover:bg-[#2C2C2A] transition-colors"
+                        >
+                          Rotate API
+                        </button>
+                        <button
+                          onClick={() => handleDeletePartner(p)}
+                          className="px-2.5 py-1 rounded-md text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-colors"
+                        >
+                          Hapus
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -423,13 +516,33 @@ export default function AdminDashboardPage() {
                     Rp{v.amount.toLocaleString("id-ID")}
                   </td>
                   <td className="px-6 py-3.5">{v.status}</td>
-                  <td className="px-6 py-3.5">
+                  <td className="px-6 py-3.5 flex gap-2">
                     {v.status === "ACTIVE" && (
                       <button
                         onClick={() => handleRevokeVoucher(v.code)}
                         className="px-2.5 py-1 rounded bg-rose-700 text-white hover:bg-rose-800"
                       >
                         Revoke
+                      </button>
+                    )}
+                    {v.status !== "CLAIMED" && (
+                      <button
+                        onClick={async () => {
+                          const res = await fetch(
+                            `${API_BASE}/api/v1/admin/vouchers/${v.code}/resend`,
+                            { method: "POST", credentials: "include" }
+                          );
+                          const data = await res.json();
+                          if (res.ok) {
+                            setStatusMsg(
+                              `Kode baru ${data.new_code} dikirim ke email (kode lama ${data.old_code} hangus).`
+                            );
+                            loadOverview();
+                          }
+                        }}
+                        className="px-2.5 py-1 rounded bg-[#141413] text-white hover:bg-[#2C2C2A]"
+                      >
+                        Kirim Ulang
                       </button>
                     )}
                   </td>
@@ -514,7 +627,7 @@ export default function AdminDashboardPage() {
             </button>
           </form>
 
-          <div className="lg:col-span-2 rounded-xl border border-[#E4E2DC] bg-white overflow-hidden">
+          <div className="lg:col-span-2 rounded-xl border border-[#E4E2DC] bg-white overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-[#FAF9F6] text-[#6B6A65] border-b border-[#E4E2DC]">
                 <tr>
@@ -549,6 +662,96 @@ export default function AdminDashboardPage() {
               </tbody>
             </table>
           </div>
+        </div>
+      )}
+      {tab === "partner_preview" && (
+        <div className="space-y-6">
+          <div className="rounded-xl border border-[#E4E2DC] bg-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 className="text-sm font-semibold text-[#141413]">
+                Preview Data Partner (Troubleshooting)
+              </h2>
+              <p className="text-xs text-[#6B6A65] mt-0.5">
+                Pilih partner untuk melihat riwayat voucher &amp; direct transfer mereka.
+              </p>
+            </div>
+            <select
+              value={previewPartnerId}
+              onChange={(e) => handleSelectPreviewPartner(e.target.value)}
+              className="rounded-lg bg-[#FAF9F6] border border-[#D6D4CC] px-3.5 py-2 text-sm min-w-[240px]"
+            >
+              <option value="">-- Pilih Partner --</option>
+              {partners.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name} ({p.status})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {previewPartnerId && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="rounded-xl border border-[#E4E2DC] bg-white overflow-hidden">
+                <div className="px-5 py-3.5 border-b border-[#E4E2DC] text-xs font-semibold text-[#141413]">
+                  Voucher Partner ({previewVouchers.length})
+                </div>
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-[#FAF9F6] text-[#6B6A65] border-b border-[#E4E2DC]">
+                    <tr>
+                      <th className="px-4 py-2.5 font-medium">Kode</th>
+                      <th className="px-4 py-2.5 font-medium">Email</th>
+                      <th className="px-4 py-2.5 font-medium">Status</th>
+                      <th className="px-4 py-2.5 font-medium">Timestamp</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E4E2DC]">
+                    {previewVouchers.map((v) => (
+                      <tr key={v.code}>
+                        <td className="px-4 py-2.5 font-mono">{v.code}</td>
+                        <td className="px-4 py-2.5 text-[#575651]">
+                          {v.claimedByEmail ?? v.customerEmail ?? "—"}
+                        </td>
+                        <td className="px-4 py-2.5">{v.status}</td>
+                        <td className="px-4 py-2.5 text-[#6B6A65] tabular-nums">
+                          {new Date(v.createdAt).toLocaleString("id-ID")}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="rounded-xl border border-[#E4E2DC] bg-white overflow-hidden">
+                <div className="px-5 py-3.5 border-b border-[#E4E2DC] text-xs font-semibold text-[#141413]">
+                  Direct Transfer Partner ({previewTransfers.length})
+                </div>
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-[#FAF9F6] text-[#6B6A65] border-b border-[#E4E2DC]">
+                    <tr>
+                      <th className="px-4 py-2.5 font-medium">TX ID</th>
+                      <th className="px-4 py-2.5 font-medium">Email</th>
+                      <th className="px-4 py-2.5 font-medium">Nominal</th>
+                      <th className="px-4 py-2.5 font-medium">Timestamp</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E4E2DC]">
+                    {previewTransfers.map((t) => (
+                      <tr key={t.id}>
+                        <td className="px-4 py-2.5 font-mono">{t.partnerTxId}</td>
+                        <td className="px-4 py-2.5 text-[#575651]">{t.customerEmail}</td>
+                        <td className="px-4 py-2.5 text-emerald-700 font-semibold tabular-nums">
+                          +Rp{t.amount.toLocaleString("id-ID")}
+                        </td>
+                        <td className="px-4 py-2.5 text-[#6B6A65] tabular-nums">
+                          {new Date(t.createdAt).toLocaleString("id-ID")}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </DashboardShell>

@@ -251,6 +251,7 @@ export default function PartnerDashboardPage() {
                 <th className="px-6 py-3 font-medium">Email Customer (Claim)</th>
                 <th className="px-6 py-3 font-medium">Status</th>
                 <th className="px-6 py-3 font-medium">Timestamp</th>
+                <th className="px-6 py-3 font-medium">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E4E2DC]">
@@ -273,6 +274,27 @@ export default function PartnerDashboardPage() {
                   </td>
                   <td className="px-6 py-3.5 text-[#6B6A65] tabular-nums">
                     {v.createdAt}
+                  </td>
+                  <td className="px-6 py-3.5">
+                    {v.status !== "CLAIMED" && (
+                      <button
+                        onClick={async () => {
+                          const res = await fetch(
+                            `${API_BASE}/api/v1/partner/vouchers/${v.code}/resend`,
+                            { method: "POST", credentials: "include" }
+                          );
+                          const data = await res.json();
+                          if (res.ok) {
+                            setRateSavedMsg(
+                              `Kode baru ${data.new_code} dikirim ke email (kode lama ${data.old_code} hangus).`
+                            );
+                          }
+                        }}
+                        className="px-2.5 py-1 rounded bg-[#141413] text-white hover:bg-[#2C2C2A] text-[11px]"
+                      >
+                        Kirim Ulang
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}

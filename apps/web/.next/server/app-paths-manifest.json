@@ -12,5 +12,6 @@
   "/login/page": "app/login/page.js",
   "/page": "app/page.js",
   "/partner/login/page": "app/partner/login/page.js",
-  "/partner/page": "app/partner/page.js"
+  "/partner/page": "app/partner/page.js",
+  "/register/page": "app/register/page.js"
 }

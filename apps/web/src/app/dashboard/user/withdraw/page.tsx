@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { DashboardShell } from "@/components/DashboardShell";
 import {
@@ -11,15 +11,52 @@ import {
 import {
   ArrowLeft,
   ArrowDownToLine,
-  CheckCircle2,
   AlertCircle,
   Landmark,
+  Plus,
 } from "lucide-react";
 
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+
+interface BankItem {
+  id: string;
+  bankCode: string;
+  accountNumberMasked: string;
+  accountHolderName: string;
+}
+
 export default function WithdrawPage() {
-  const [balance] = useState(175_000);
-  const [withdrawAmount, setWithdrawAmount] = useState("100000");
-  const [submittedMsg, setSubmittedMsg] = useState<string | null>(null);
+  const [balance, setBalance] = useState(0);
+  const [banks, setBanks] = useState<BankItem[]>([]);
+  const [selectedBankId, setSelectedBankId] = useState("");
+  const [withdrawAmount, setWithdrawAmount] = useState("50000");
+  const [submittedMsg, setSubmittedMsg] = useState<{ text: string; ok: boolean } | null>(null);
+
+  const [bankCode, setBankCode] = useState("BCA");
+  const [accNum, setAccNum] = useState("");
+  const [accHolder, setAccHolder] = useState("");
+
+  async function loadWallet() {
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/wallet/me`, {
+        credentials: "include",
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      setBalance(Number(data.balance ?? 0));
+      const list: BankItem[] = data.bankAccounts ?? [];
+      setBanks(list);
+      if (list.length > 0 && !selectedBankId) {
+        setSelectedBankId(list[0].id);
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  useEffect(() => {
+    loadWallet();
+  }, []);
 
   const parsedAmount = Number(withdrawAmount) || 0;
   let breakdown: ReturnType<typeof calculateWithdrawalBreakdown> | null = null;
@@ -34,12 +71,53 @@ export default function WithdrawPage() {
     withdrawError = err instanceof Error ? err.message : "Nominal tidak valid";
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleAddBank(e: React.FormEvent) {
     e.preventDefault();
-    if (!breakdown || withdrawError) return;
-    setSubmittedMsg(
-      `Permintaan pencairan Rp${breakdown.amount.toLocaleString("id-ID")} (bersih Rp${breakdown.netAmount.toLocaleString("id-ID")}) berhasil dibuat dan menunggu proses BI-FAST.`
-    );
+    setSubmittedMsg(null);
+    const res = await fetch(`${API_BASE}/api/v1/wallet/bank-accounts`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({
+        bank_code: bankCode,
+        account_number: accNum,
+        account_holder_name: accHolder,
+      }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setAccNum("");
+      setAccHolder("");
+      setSubmittedMsg({ text: "Rekening bank berhasil ditambahkan.", ok: true });
+      loadWallet();
+    } else {
+      setSubmittedMsg({ text: data.error ?? "Gagal menambah rekening", ok: false });
+    }
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!breakdown || withdrawError || !selectedBankId) return;
+    setSubmittedMsg(null);
+    const res = await fetch(`${API_BASE}/api/v1/wallet/withdraw`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({
+        bank_account_id: selectedBankId,
+        amount: breakdown.amount,
+      }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setSubmittedMsg({
+        text: `Permintaan pencairan Rp${breakdown.amount.toLocaleString("id-ID")} (bersih Rp${breakdown.netAmount.toLocaleString("id-ID")}) berhasil dibuat.`,
+        ok: true,
+      });
+      loadWallet();
+    } else {
+      setSubmittedMsg({ text: data.error ?? "Gagal mengajukan pencairan", ok: false });
+    }
   }
 
   return (
@@ -58,73 +136,121 @@ export default function WithdrawPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-        <form
-          onSubmit={handleSubmit}
-          className="lg:col-span-3 rounded-xl border border-[#E4E2DC] bg-white p-6 space-y-5"
-        >
-          <div className="flex items-center justify-between pb-4 border-b border-[#E4E2DC]">
-            <div>
-              <p className="text-xs text-[#6B6A65]">Saldo Tersedia</p>
-              <p className="text-2xl font-semibold text-[#141413] tabular-nums">
-                Rp{balance.toLocaleString("id-ID")}
-              </p>
-            </div>
-            <span className="text-xs px-2.5 py-1 rounded-md bg-[#FAF9F6] border border-[#E4E2DC] text-[#575651] tabular-nums">
-              Min. Rp{MIN_WITHDRAWAL_IDR.toLocaleString("id-ID")}
-            </span>
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-[#575651] mb-2">
-              Rekening Tujuan (Wajib Nama Sesuai Akun)
-            </label>
-            <div className="rounded-lg border border-[#E4E2DC] bg-[#FAF9F6] p-3.5 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Landmark className="h-4 w-4 text-[#575651]" />
-                <div>
-                  <p className="text-sm font-medium text-[#141413]">
-                    Bank Central Asia (BCA) •••• 8821
-                  </p>
-                  <p className="text-xs text-[#6B6A65]">a.n. Budi Santoso</p>
-                </div>
+        <div className="lg:col-span-3 space-y-6">
+          <form
+            onSubmit={handleSubmit}
+            className="rounded-xl border border-[#E4E2DC] bg-white p-6 space-y-5"
+          >
+            <div className="flex items-center justify-between pb-4 border-b border-[#E4E2DC]">
+              <div>
+                <p className="text-xs text-[#6B6A65]">Saldo Tersedia</p>
+                <p className="text-2xl font-semibold text-[#141413] tabular-nums">
+                  Rp{balance.toLocaleString("id-ID")}
+                </p>
               </div>
-              <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
-                <CheckCircle2 className="h-3.5 w-3.5" /> Terverifikasi
+              <span className="text-xs px-2.5 py-1 rounded-md bg-[#FAF9F6] border border-[#E4E2DC] text-[#575651] tabular-nums">
+                Min. Rp{MIN_WITHDRAWAL_IDR.toLocaleString("id-ID")}
               </span>
             </div>
-          </div>
 
-          <div>
-            <label className="block text-xs font-medium text-[#575651] mb-2">
-              Nominal Pencairan (IDR)
-            </label>
-            <input
-              type="number"
-              min={MIN_WITHDRAWAL_IDR}
-              step={5000}
-              value={withdrawAmount}
-              onChange={(e) => {
-                setWithdrawAmount(e.target.value);
-                setSubmittedMsg(null);
-              }}
-              className="w-full rounded-lg bg-[#FAF9F6] border border-[#D6D4CC] px-3.5 py-2.5 text-sm text-[#141413] tabular-nums focus:outline-none focus:border-[#141413]"
-            />
-          </div>
+            <div>
+              <label className="block text-xs font-medium text-[#575651] mb-2">
+                Pilih Rekening Tujuan
+              </label>
+              <select
+                value={selectedBankId}
+                onChange={(e) => setSelectedBankId(e.target.value)}
+                required
+                className="w-full rounded-lg bg-[#FAF9F6] border border-[#D6D4CC] px-3.5 py-2.5 text-sm"
+              >
+                <option value="">-- Pilih Rekening --</option>
+                {banks.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.bankCode} {b.accountNumberMasked} (a.n. {b.accountHolderName})
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <button
-            type="submit"
-            disabled={Boolean(withdrawError)}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#141413] hover:bg-[#2C2C2A] disabled:opacity-40 py-2.5 text-sm font-medium text-white transition-colors"
+            <div>
+              <label className="block text-xs font-medium text-[#575651] mb-2">
+                Nominal Pencairan (IDR)
+              </label>
+              <input
+                type="number"
+                min={MIN_WITHDRAWAL_IDR}
+                step={5000}
+                value={withdrawAmount}
+                onChange={(e) => {
+                  setWithdrawAmount(e.target.value);
+                  setSubmittedMsg(null);
+                }}
+                className="w-full rounded-lg bg-[#FAF9F6] border border-[#D6D4CC] px-3.5 py-2.5 text-sm text-[#141413] tabular-nums focus:outline-none focus:border-[#141413]"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={Boolean(withdrawError) || !selectedBankId}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#141413] hover:bg-[#2C2C2A] disabled:opacity-40 py-2.5 text-sm font-medium text-white transition-colors"
+            >
+              <ArrowDownToLine className="h-4 w-4" /> Ajukan Pencairan Dana
+            </button>
+
+            {submittedMsg && (
+              <p
+                className={`text-xs rounded-lg p-3 border ${
+                  submittedMsg.ok
+                    ? "text-emerald-800 bg-emerald-50 border-emerald-200"
+                    : "text-rose-700 bg-rose-50 border-rose-200"
+                }`}
+              >
+                {submittedMsg.text}
+              </p>
+            )}
+          </form>
+
+          <form
+            onSubmit={handleAddBank}
+            className="rounded-xl border border-[#E4E2DC] bg-white p-6 space-y-3.5"
           >
-            <ArrowDownToLine className="h-4 w-4" /> Ajukan Pencairan Dana
-          </button>
-
-          {submittedMsg && (
-            <p className="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg p-3">
-              {submittedMsg}
-            </p>
-          )}
-        </form>
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#141413]">
+              <Landmark className="h-4 w-4" /> Tambah Rekening Bank (Nama Wajib Sesuai Akun)
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input
+                type="text"
+                required
+                value={bankCode}
+                onChange={(e) => setBankCode(e.target.value)}
+                placeholder="Bank (BCA/BRI)"
+                className="rounded-lg bg-[#FAF9F6] border border-[#D6D4CC] px-3 py-2 text-sm"
+              />
+              <input
+                type="text"
+                required
+                value={accNum}
+                onChange={(e) => setAccNum(e.target.value)}
+                placeholder="Nomor Rekening"
+                className="rounded-lg bg-[#FAF9F6] border border-[#D6D4CC] px-3 py-2 text-sm"
+              />
+              <input
+                type="text"
+                required
+                value={accHolder}
+                onChange={(e) => setAccHolder(e.target.value)}
+                placeholder="Nama Pemilik"
+                className="rounded-lg bg-[#FAF9F6] border border-[#D6D4CC] px-3 py-2 text-sm"
+              />
+            </div>
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#FAF9F6] border border-[#D6D4CC] hover:border-[#141413] px-4 py-2 text-xs font-medium"
+            >
+              <Plus className="h-3.5 w-3.5" /> Simpan Rekening
+            </button>
+          </form>
+        </div>
 
         <div className="lg:col-span-2 rounded-xl border border-[#E4E2DC] bg-white p-6 h-fit">
           <h2 className="text-sm font-semibold text-[#141413] mb-4">

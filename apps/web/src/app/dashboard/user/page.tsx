@@ -1,24 +1,69 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { DashboardShell } from "@/components/DashboardShell";
 import { MIN_WITHDRAWAL_IDR } from "@/lib/security";
 import { Ticket, ArrowDownToLine, CheckCircle2, ArrowRight } from "lucide-react";
 
-export default function UserDashboardPage() {
-  const [balance, setBalance] = useState(175_000);
-  const [voucherCode, setVoucherCode] = useState("");
-  const [claimMsg, setClaimMsg] = useState<string | null>(null);
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
-  function handleDemoClaim(e: React.FormEvent) {
+interface WalletTx {
+  id: string;
+  type: string;
+  amount: number;
+  balanceAfter: number;
+  referenceId: string;
+  createdAt: string;
+}
+
+export default function UserDashboardPage() {
+  const [balance, setBalance] = useState(0);
+  const [bankCount, setBankCount] = useState(0);
+  const [transactions, setTransactions] = useState<WalletTx[]>([]);
+  const [voucherCode, setVoucherCode] = useState("");
+  const [claimMsg, setClaimMsg] = useState<{ text: string; ok: boolean } | null>(null);
+
+  async function loadWallet() {
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/wallet/me`, {
+        credentials: "include",
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      setBalance(Number(data.balance ?? 0));
+      setBankCount((data.bankAccounts ?? []).length);
+      setTransactions(data.transactions ?? []);
+    } catch {
+      // ignore if offline
+    }
+  }
+
+  useEffect(() => {
+    loadWallet();
+  }, []);
+
+  async function handleClaim(e: React.FormEvent) {
     e.preventDefault();
     if (!voucherCode.trim()) return;
-    setBalance((prev) => prev + 25_000);
-    setClaimMsg(
-      `Voucher ${voucherCode.toUpperCase()} berhasil diklaim (+Rp25.000).`
-    );
-    setVoucherCode("");
+    setClaimMsg(null);
+    const res = await fetch(`${API_BASE}/api/v1/wallet/claim`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ code: voucherCode.trim() }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setClaimMsg({
+        text: `Voucher berhasil diklaim (+Rp${Number(data.credited_amount).toLocaleString("id-ID")}).`,
+        ok: true,
+      });
+      setVoucherCode("");
+      loadWallet();
+    } else {
+      setClaimMsg({ text: data.error ?? "Gagal klaim voucher", ok: false });
+    }
   }
 
   return (
@@ -40,11 +85,11 @@ export default function UserDashboardPage() {
 
         <div className="rounded-xl border border-[#E4E2DC] bg-white p-5">
           <p className="text-xs font-medium text-[#6B6A65]">Rekening Terverifikasi</p>
-          <p className="text-base font-semibold text-[#141413] mt-1.5">
-            BCA •••• 8821
+          <p className="text-base font-semibold text-[#141413] mt-1.5 tabular-nums">
+            {bankCount} Rekening
           </p>
           <p className="text-xs text-emerald-700 mt-2 flex items-center gap-1.5 font-medium">
-            <CheckCircle2 className="h-3.5 w-3.5" /> Nama sesuai akun Nayaka
+            <CheckCircle2 className="h-3.5 w-3.5" /> Wajib nama sesuai akun
           </p>
         </div>
 
@@ -65,33 +110,79 @@ export default function UserDashboardPage() {
         </div>
       </div>
 
-      <form
-        onSubmit={handleDemoClaim}
-        className="rounded-xl border border-[#E4E2DC] bg-white p-6 space-y-4 max-w-xl"
-      >
-        <div className="flex items-center gap-2 text-[#141413] font-semibold text-sm">
-          <Ticket className="h-4 w-4 text-emerald-700" />
-          Klaim Kode Voucher Partner
-        </div>
-        <input
-          type="text"
-          value={voucherCode}
-          onChange={(e) => setVoucherCode(e.target.value)}
-          placeholder="Contoh: NYK-7K9P-M2XQ-4RTB"
-          className="w-full rounded-lg bg-[#FAF9F6] border border-[#D6D4CC] px-3.5 py-2.5 text-sm text-[#141413] font-mono uppercase placeholder:normal-case placeholder:font-sans focus:outline-none focus:border-[#141413]"
-        />
-        <button
-          type="submit"
-          className="w-full rounded-lg bg-[#141413] hover:bg-[#2C2C2A] py-2.5 text-sm font-medium text-white transition-colors"
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <form
+          onSubmit={handleClaim}
+          className="rounded-xl border border-[#E4E2DC] bg-white p-6 space-y-4 h-fit"
         >
-          Klaim Voucher ke Wallet
-        </button>
-        {claimMsg && (
-          <p className="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg p-3">
-            {claimMsg}
-          </p>
-        )}
-      </form>
+          <div className="flex items-center gap-2 text-[#141413] font-semibold text-sm">
+            <Ticket className="h-4 w-4 text-emerald-700" />
+            Klaim Kode Voucher Partner
+          </div>
+          <input
+            type="text"
+            value={voucherCode}
+            onChange={(e) => setVoucherCode(e.target.value)}
+            placeholder="Contoh: NYK-7K9P-M2XQ-4RTB"
+            className="w-full rounded-lg bg-[#FAF9F6] border border-[#D6D4CC] px-3.5 py-2.5 text-sm text-[#141413] font-mono uppercase placeholder:normal-case placeholder:font-sans focus:outline-none focus:border-[#141413]"
+          />
+          <button
+            type="submit"
+            className="w-full rounded-lg bg-[#141413] hover:bg-[#2C2C2A] py-2.5 text-sm font-medium text-white transition-colors"
+          >
+            Klaim Voucher ke Wallet
+          </button>
+          {claimMsg && (
+            <p
+              className={`text-xs rounded-lg p-3 border ${
+                claimMsg.ok
+                  ? "text-emerald-800 bg-emerald-50 border-emerald-200"
+                  : "text-rose-700 bg-rose-50 border-rose-200"
+              }`}
+            >
+              {claimMsg.text}
+            </p>
+          )}
+        </form>
+
+        <div className="rounded-xl border border-[#E4E2DC] bg-white overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#E4E2DC] text-sm font-semibold text-[#141413]">
+            Riwayat Mutasi Terakhir
+          </div>
+          <table className="w-full text-left text-xs">
+            <thead className="bg-[#FAF9F6] text-[#6B6A65] border-b border-[#E4E2DC]">
+              <tr>
+                <th className="px-4 py-2.5 font-medium">Tipe</th>
+                <th className="px-4 py-2.5 font-medium">Referensi</th>
+                <th className="px-4 py-2.5 font-medium">Nominal</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E4E2DC]">
+              {transactions.length === 0 ? (
+                <tr>
+                  <td colSpan={3} className="px-4 py-6 text-center text-[#8C8A82]">
+                    Belum ada transaksi.
+                  </td>
+                </tr>
+              ) : (
+                transactions.map((t) => (
+                  <tr key={t.id}>
+                    <td className="px-4 py-3 font-medium">{t.type}</td>
+                    <td className="px-4 py-3 font-mono text-[#575651]">{t.referenceId}</td>
+                    <td
+                      className={`px-4 py-3 font-semibold tabular-nums ${
+                        t.amount >= 0 ? "text-emerald-700" : "text-rose-700"
+                      }`}
+                    >
+                      {t.amount >= 0 ? "+" : ""}Rp{t.amount.toLocaleString("id-ID")}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </DashboardShell>
   );
 }
