@@ -1,0 +1,14 @@
+{
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/admin/login/page": "/admin/login",
+  "/dashboard/admin/page": "/dashboard/admin",
+  "/dashboard/partner/page": "/dashboard/partner",
+  "/dashboard/superadmin/page": "/dashboard/superadmin",
+  "/dashboard/user/page": "/dashboard/user",
+  "/dashboard/user/withdraw/page": "/dashboard/user/withdraw",
+  "/favicon.ico/route": "/favicon.ico",
+  "/login/page": "/login",
+  "/page": "/",
+  "/partner/login/page": "/partner/login"
+}

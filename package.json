@@ -1,34 +1,13 @@
 {
-  "name": "nayaka-exchange-point",
-  "version": "0.1.0",
+  "name": "nayaka-exchange-monorepo",
   "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
-  },
-  "dependencies": {
-    "@aws-sdk/client-s3": "^3.1187.0",
-    "@aws-sdk/s3-request-presigner": "^3.1187.0",
-    "drizzle-orm": "^0.45.4",
-    "lucide-react": "^1.89.0",
-    "next": "16.5.1",
-    "postgres": "^4.3.0",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "zod": "^4.6.7"
-  },
-  "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "drizzle-kit": "^0.31.11",
-    "eslint": "^10",
-    "eslint-config-next": "16.5.1",
-    "tailwindcss": "4.3.3",
-    "tsx": "^4.23.15",
-    "typescript": "^5"
+    "dev:web": "npm run dev --workspace=apps/web",
+    "dev:api": "npm run dev --workspace=apps/api",
+    "build:web": "npm run build --workspace=apps/web",
+    "build:api": "npm run build --workspace=apps/api"
   }
 }

@@ -1,0 +1,3 @@
+module.exports=[92214,a=>{"use strict";let b={src:a.i(26298).default,width:48,height:48};a.s(["default",0,b])},68357,a=>{"use strict";var b=a.i(92277);let c={name:"banknote",size:24,node:[["rect",{width:"20",height:"12",x:"2",y:"6",rx:"2",key:"9lu3g6"}],["circle",{cx:"12",cy:"12",r:"2",key:"1c9p78"}],["path",{d:"M6 12h.01M18 12h.01",key:"113zkx"}]]};c.node;let d=(0,b.f)(c);a.s(["f",0,d],68357)},93695,(a,b,c)=>{b.exports=a.x("next/dist/shared/lib/no-fallback-error.external.js",()=>require("next/dist/shared/lib/no-fallback-error.external.js"))},26298,a=>{a.v("/_next/static/media/favicon.117ezoe8m31dk.ico"+(globalThis.NEXT_CLIENT_ASSET_SUFFIX||""))}];
+
+//# sourceMappingURL=%5Broot-of-the-server%5D__0ag6xgf-ocao6._.js.map
