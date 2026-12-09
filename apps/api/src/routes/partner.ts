@@ -1,11 +1,60 @@
 import { Hono } from "hono";
+import { getCookie } from "hono/cookie";
 import { z } from "zod";
 import { eq, and, or, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { partners, vouchers, users, walletTransactions, wallets } from "@/db/schema";
+import { partners, vouchers, users, walletTransactions, wallets, auditLogs } from "@/db/schema";
 import { generateVoucherCode, verifyHmacSignature } from "@/lib/security";
+import { getUserFromSessionToken, SESSION_COOKIE } from "@/lib/auth";
 
 export const partnerRoutes = new Hono();
+
+const updateRateSchema = z.object({
+  point_rate: z.number().positive().max(1_000_000),
+});
+
+partnerRoutes.patch("/rate", async (c) => {
+  const actor = await getUserFromSessionToken(getCookie(c, SESSION_COOKIE));
+  if (!actor || actor.role !== "PARTNER") {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+
+  const body = await c.req.json().catch(() => null);
+  const parsed = updateRateSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: "Kurs konversi poin tidak valid" }, 400);
+  }
+
+  const [userRow] = await db
+    .select({ partnerId: users.partnerId })
+    .from(users)
+    .where(eq(users.id, actor.id))
+    .limit(1);
+
+  if (!userRow?.partnerId) {
+    return c.json({ error: "Akun partner belum terhubung" }, 404);
+  }
+
+  const rateStr = parsed.data.point_rate.toFixed(4);
+  await db.transaction(async (tx) => {
+    await tx
+      .update(partners)
+      .set({ pointRate: rateStr })
+      .where(eq(partners.id, userRow.partnerId!));
+
+    await tx.insert(auditLogs).values({
+      actorId: actor.id,
+      actorRole: actor.role,
+      action: "UPDATE_PARTNER_POINT_RATE",
+      targetType: "PARTNER",
+      targetId: userRow.partnerId!,
+      metadata: JSON.stringify({ point_rate: rateStr }),
+      ipAddress: c.req.header("x-forwarded-for") ?? null,
+    });
+  });
+
+  return c.json({ point_rate: Number(rateStr) });
+});
 
 const createVoucherSchema = z.object({
   partner_tx_id: z.string().min(3).max(128),
