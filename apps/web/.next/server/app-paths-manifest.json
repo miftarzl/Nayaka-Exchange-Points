@@ -2,6 +2,7 @@
   "/_global-error/page": "app/_global-error/page.js",
   "/_not-found/page": "app/_not-found/page.js",
   "/admin/login/page": "app/admin/login/page.js",
+  "/admin/page": "app/admin/page.js",
   "/dashboard/admin/page": "app/dashboard/admin/page.js",
   "/dashboard/partner/page": "app/dashboard/partner/page.js",
   "/dashboard/superadmin/page": "app/dashboard/superadmin/page.js",
@@ -10,5 +11,6 @@
   "/favicon.ico/route": "app/favicon.ico/route.js",
   "/login/page": "app/login/page.js",
   "/page": "app/page.js",
-  "/partner/login/page": "app/partner/login/page.js"
+  "/partner/login/page": "app/partner/login/page.js",
+  "/partner/page": "app/partner/page.js"
 }

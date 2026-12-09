@@ -2,6 +2,7 @@
   "/_global-error/page": "/_global-error",
   "/_not-found/page": "/_not-found",
   "/admin/login/page": "/admin/login",
+  "/admin/page": "/admin",
   "/dashboard/admin/page": "/dashboard/admin",
   "/dashboard/partner/page": "/dashboard/partner",
   "/dashboard/superadmin/page": "/dashboard/superadmin",
@@ -10,5 +11,6 @@
   "/favicon.ico/route": "/favicon.ico",
   "/login/page": "/login",
   "/page": "/",
-  "/partner/login/page": "/partner/login"
+  "/partner/login/page": "/partner/login",
+  "/partner/page": "/partner"
 }

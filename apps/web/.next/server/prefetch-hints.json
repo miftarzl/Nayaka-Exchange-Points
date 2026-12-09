@@ -41,6 +41,20 @@
       }
     }
   },
+  "/admin": {
+    "hints": 114752,
+    "slots": {
+      "children": {
+        "hints": 114784,
+        "slots": {
+          "children": {
+            "hints": 114848,
+            "slots": null
+          }
+        }
+      }
+    }
+  },
   "/dashboard/admin": {
     "hints": 114752,
     "slots": {
@@ -178,6 +192,20 @@
                 "slots": null
               }
             }
+          }
+        }
+      }
+    }
+  },
+  "/partner": {
+    "hints": 114752,
+    "slots": {
+      "children": {
+        "hints": 114784,
+        "slots": {
+          "children": {
+            "hints": 114848,
+            "slots": null
           }
         }
       }
