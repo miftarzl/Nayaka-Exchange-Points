@@ -11,13 +11,13 @@ export function middleware(req: NextRequest) {
   }
 
   if (pathname.startsWith("/dashboard/partner")) {
-    return NextResponse.redirect(new URL("/partner/login", req.url));
+    return NextResponse.redirect(new URL("/partner", req.url));
   }
   if (
     pathname.startsWith("/dashboard/admin") ||
     pathname.startsWith("/dashboard/superadmin")
   ) {
-    return NextResponse.redirect(new URL("/admin/login", req.url));
+    return NextResponse.redirect(new URL("/admin", req.url));
   }
   if (pathname.startsWith("/dashboard/user")) {
     return NextResponse.redirect(new URL("/login", req.url));
