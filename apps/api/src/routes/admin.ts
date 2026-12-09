@@ -19,6 +19,7 @@ import { hasPermission } from "@/lib/rbac";
 import { generateVoucherCode } from "@/lib/security";
 import { uploadPrivateDocument } from "@/lib/r2";
 import { sendVoucherEmail } from "@/lib/mailer";
+import { createXenditPayout } from "@/lib/xendit";
 
 export const adminRoutes = new Hono();
 
@@ -420,15 +421,41 @@ adminRoutes.post("/withdrawals/:id/process", async (c) => {
   const { action, proof_r2_key } = parsed.data;
   const result = await db.transaction(async (tx) => {
     const lockedWd = await tx.execute(
-      sql`SELECT id, user_id, amount, status FROM withdrawals WHERE id = ${id} FOR UPDATE`
+      sql`SELECT id, user_id, bank_account_id, amount, net_amount, status FROM withdrawals WHERE id = ${id} FOR UPDATE`
     );
     const wd = lockedWd[0] as
-      | { id: string; user_id: string; amount: number; status: string }
+      | {
+          id: string;
+          user_id: string;
+          bank_account_id: string;
+          amount: number;
+          net_amount: number;
+          status: string;
+        }
       | undefined;
 
     if (!wd) return { error: "Withdrawal tidak ditemukan", status: 404 as const };
     if (wd.status !== "PENDING") {
       return { error: `Withdrawal sudah berstatus ${wd.status}`, status: 409 as const };
+    }
+
+    let xenditPayoutId: string | null = null;
+    if (action === "APPROVE" && process.env.XENDIT_SECRET_KEY) {
+      const [bank] = await tx
+        .select()
+        .from(bankAccounts)
+        .where(eq(bankAccounts.id, wd.bank_account_id))
+        .limit(1);
+      if (!bank) return { error: "Rekening bank tidak ditemukan", status: 404 as const };
+
+      const payout = await createXenditPayout({
+        referenceId: wd.id,
+        bankCode: bank.bankCode,
+        accountNumber: bank.accountNumberEncrypted,
+        accountHolderName: bank.accountHolderName,
+        amount: Number(wd.net_amount),
+      });
+      xenditPayoutId = payout.id;
     }
 
     const nextStatus = action === "APPROVE" ? "SUCCESS" : "REJECTED";
@@ -473,15 +500,22 @@ adminRoutes.post("/withdrawals/:id/process", async (c) => {
       action: `WITHDRAWAL_${action}`,
       targetType: "WITHDRAWAL",
       targetId: wd.id,
-      metadata: JSON.stringify({ proof_r2_key: proof_r2_key ?? null }),
+      metadata: JSON.stringify({
+        proof_r2_key: proof_r2_key ?? null,
+        xendit_payout_id: xenditPayoutId,
+      }),
       ipAddress: c.req.header("x-forwarded-for") ?? null,
     });
 
-    return { status: 200 as const, nextStatus };
+    return { status: 200 as const, nextStatus, xenditPayoutId };
   });
 
   if ("error" in result) return c.json({ error: result.error }, result.status);
-  return c.json({ id, status: result.nextStatus });
+  return c.json({
+    id,
+    status: result.nextStatus,
+    xendit_payout_id: result.xenditPayoutId,
+  });
 });
 
 adminRoutes.post("/withdrawals/:id/proof", async (c) => {
