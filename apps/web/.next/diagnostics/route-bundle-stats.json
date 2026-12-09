@@ -31,10 +31,10 @@
   },
   {
     "route": "/dashboard/admin",
-    "firstLoadUncompressedJsBytes": 503095,
+    "firstLoadUncompressedJsBytes": 507255,
     "firstLoadChunkPaths": [
       ".next/static/chunks/3-tnfsmfboyis.js",
-      ".next/static/chunks/32zbxsv-m4uxe.js",
+      ".next/static/chunks/3jzop3bo7jpf1.js",
       ".next/static/chunks/2m2gv52w0iu17.js",
       ".next/static/chunks/1oyrxi90x4jw8.js",
       ".next/static/chunks/3x-_0g4zqnc97.js",

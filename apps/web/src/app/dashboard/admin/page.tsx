@@ -10,6 +10,7 @@ import {
   Building2,
   Ticket,
   Plus,
+  Users,
 } from "lucide-react";
 
 interface WithdrawalItem {
@@ -39,15 +40,30 @@ interface VoucherItem {
   status: string;
 }
 
+interface UserItem {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  role: "USER" | "PARTNER" | "ADMIN" | "SUPERADMIN";
+  isActive: boolean;
+}
+
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
 export default function AdminDashboardPage() {
-  const [tab, setTab] = useState<"withdrawals" | "partners" | "vouchers">("withdrawals");
+  const [tab, setTab] = useState<"withdrawals" | "partners" | "vouchers" | "users">("withdrawals");
   const [withdrawals, setWithdrawals] = useState<WithdrawalItem[]>([]);
   const [partners, setPartners] = useState<PartnerItem[]>([]);
   const [vouchers, setVouchers] = useState<VoucherItem[]>([]);
+  const [usersList, setUsersList] = useState<UserItem[]>([]);
   const [partnerName, setPartnerName] = useState("");
   const [partnerRate, setPartnerRate] = useState("100");
+  const [uName, setUName] = useState("");
+  const [uEmail, setUEmail] = useState("");
+  const [uPhone, setUPhone] = useState("");
+  const [uPassword, setUPassword] = useState("");
+  const [uRole, setURole] = useState<"USER" | "PARTNER" | "ADMIN">("USER");
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   async function loadOverview() {
@@ -60,6 +76,14 @@ export default function AdminDashboardPage() {
       setWithdrawals(data.withdrawals ?? []);
       setPartners(data.partners ?? []);
       setVouchers(data.vouchers ?? []);
+
+      const usersRes = await fetch(`${API_BASE}/api/v1/admin/users`, {
+        credentials: "include",
+      });
+      if (usersRes.ok) {
+        const usersData = await usersRes.json();
+        setUsersList(usersData.users ?? []);
+      }
     } catch {
       // ignore if offline
     }
@@ -127,6 +151,44 @@ export default function AdminDashboardPage() {
     }
   }
 
+  async function handleCreateUser(e: React.FormEvent) {
+    e.preventDefault();
+    setStatusMsg(null);
+    const res = await fetch(`${API_BASE}/api/v1/admin/users`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({
+        full_name: uName,
+        email: uEmail,
+        phone: uPhone,
+        password: uPassword,
+        role: uRole,
+      }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setStatusMsg(`Akun ${data.user.role} (${data.user.email}) berhasil dibuat.`);
+      setUName("");
+      setUEmail("");
+      setUPhone("");
+      setUPassword("");
+      loadOverview();
+    } else {
+      setStatusMsg(data.error ?? "Gagal membuat user");
+    }
+  }
+
+  async function handleToggleUserActive(u: UserItem) {
+    const res = await fetch(`${API_BASE}/api/v1/admin/users/${u.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ is_active: !u.isActive }),
+    });
+    if (res.ok) loadOverview();
+  }
+
   return (
     <DashboardShell
       role="ADMIN"
@@ -174,6 +236,7 @@ export default function AdminDashboardPage() {
           { id: "withdrawals", label: "Pencairan Dana", icon: Banknote },
           { id: "partners", label: "Manajemen Partner", icon: Building2 },
           { id: "vouchers", label: "Monitoring Voucher", icon: Ticket },
+          { id: "users", label: "Manajemen User", icon: Users },
         ].map((t) => {
           const Icon = t.icon;
           const active = tab === t.id;
@@ -367,6 +430,103 @@ export default function AdminDashboardPage() {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {tab === "users" && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <form
+            onSubmit={handleCreateUser}
+            className="rounded-xl border border-[#E4E2DC] bg-white p-6 space-y-3.5 h-fit"
+          >
+            <h2 className="text-sm font-semibold text-[#141413] flex items-center gap-2">
+              <Plus className="h-4 w-4" /> Buat Akun Baru
+            </h2>
+            <select
+              value={uRole}
+              onChange={(e) => setURole(e.target.value as typeof uRole)}
+              className="w-full rounded-lg bg-[#FAF9F6] border border-[#D6D4CC] px-3 py-2 text-sm"
+            >
+              <option value="USER">Customer (USER)</option>
+              <option value="PARTNER">Partner (PARTNER)</option>
+              <option value="ADMIN">Admin (Khusus Superadmin)</option>
+            </select>
+            <input
+              type="text"
+              required
+              value={uName}
+              onChange={(e) => setUName(e.target.value)}
+              placeholder="Nama Lengkap"
+              className="w-full rounded-lg bg-[#FAF9F6] border border-[#D6D4CC] px-3.5 py-2 text-sm"
+            />
+            <input
+              type="email"
+              required
+              value={uEmail}
+              onChange={(e) => setUEmail(e.target.value)}
+              placeholder="Email"
+              className="w-full rounded-lg bg-[#FAF9F6] border border-[#D6D4CC] px-3.5 py-2 text-sm"
+            />
+            <input
+              type="text"
+              required
+              value={uPhone}
+              onChange={(e) => setUPhone(e.target.value)}
+              placeholder="No. HP (misal: 08123456789)"
+              className="w-full rounded-lg bg-[#FAF9F6] border border-[#D6D4CC] px-3.5 py-2 text-sm"
+            />
+            <input
+              type="password"
+              required
+              minLength={8}
+              value={uPassword}
+              onChange={(e) => setUPassword(e.target.value)}
+              placeholder="Password (min. 8 karakter)"
+              className="w-full rounded-lg bg-[#FAF9F6] border border-[#D6D4CC] px-3.5 py-2 text-sm"
+            />
+            <button
+              type="submit"
+              className="w-full rounded-lg bg-[#141413] text-white py-2 text-xs font-medium hover:bg-[#2C2C2A]"
+            >
+              Simpan Akun
+            </button>
+          </form>
+
+          <div className="lg:col-span-2 rounded-xl border border-[#E4E2DC] bg-white overflow-hidden">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-[#FAF9F6] text-[#6B6A65] border-b border-[#E4E2DC]">
+                <tr>
+                  <th className="px-6 py-3 font-medium">Nama</th>
+                  <th className="px-6 py-3 font-medium">Email / HP</th>
+                  <th className="px-6 py-3 font-medium">Role</th>
+                  <th className="px-6 py-3 font-medium">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E4E2DC]">
+                {usersList.map((u) => (
+                  <tr key={u.id}>
+                    <td className="px-6 py-3.5 font-medium text-[#141413]">{u.fullName}</td>
+                    <td className="px-6 py-3.5 text-[#575651]">
+                      {u.email} • {u.phone}
+                    </td>
+                    <td className="px-6 py-3.5 font-mono">{u.role}</td>
+                    <td className="px-6 py-3.5">
+                      <button
+                        onClick={() => handleToggleUserActive(u)}
+                        className={`px-2.5 py-1 rounded text-[11px] font-medium ${
+                          u.isActive
+                            ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                            : "bg-rose-50 text-rose-800 border border-rose-200"
+                        }`}
+                      >
+                        {u.isActive ? "ACTIVE" : "SUSPENDED"}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </DashboardShell>
