@@ -1,18 +1,48 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DashboardShell } from "@/components/DashboardShell";
 import { KeyRound, TicketCheck, ArrowUpRight, SlidersHorizontal } from "lucide-react";
 
-const SAMPLE_VOUCHERS = [
-  { code: "NYK-8H2K-P9LM-3QWX", txId: "TSEL-99102", amount: 50_000, status: "CLAIMED" },
-  { code: "NYK-4R7T-V2BN-9YZA", txId: "TSEL-99103", amount: 25_000, status: "ACTIVE" },
-  { code: "NYK-6M3P-W8XC-5KJD", txId: "TSEL-99088", amount: 100_000, status: "EXPIRED" },
+interface PartnerVoucher {
+  code: string;
+  txId: string;
+  amount: number;
+  status: string;
+  claimedByEmail: string | null;
+}
+
+const SAMPLE_VOUCHERS: PartnerVoucher[] = [
+  { code: "NYK-8H2K-P9LM-3QWX", txId: "TSEL-99102", amount: 50_000, status: "CLAIMED", claimedByEmail: "budi@gmail.com" },
+  { code: "NYK-4R7T-V2BN-9YZA", txId: "TSEL-99103", amount: 25_000, status: "ACTIVE", claimedByEmail: null },
+  { code: "NYK-6M3P-W8XC-5KJD", txId: "TSEL-99088", amount: 100_000, status: "EXPIRED", claimedByEmail: null },
 ];
+
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
 export default function PartnerDashboardPage() {
   const [pointRate, setPointRate] = useState("100");
   const [rateSavedMsg, setRateSavedMsg] = useState<string | null>(null);
+  const [vouchersList, setVouchersList] = useState<PartnerVoucher[]>(SAMPLE_VOUCHERS);
+
+  useEffect(() => {
+    fetch(`${API_BASE}/api/v1/partner/vouchers`, { credentials: "include" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.vouchers?.length) {
+          setVouchersList(
+            data.vouchers.map((v: { code: string; partnerTxId: string; amount: number; status: string; claimedByEmail: string | null }) => ({
+              code: v.code,
+              txId: v.partnerTxId,
+              amount: v.amount,
+              status: v.status,
+              claimedByEmail: v.claimedByEmail,
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const numericRate = Math.max(0, Number(pointRate) || 0);
 
@@ -135,11 +165,12 @@ export default function PartnerDashboardPage() {
               <th className="px-6 py-3 font-medium">Kode Voucher</th>
               <th className="px-6 py-3 font-medium">Partner TX ID</th>
               <th className="px-6 py-3 font-medium">Nominal</th>
+              <th className="px-6 py-3 font-medium">Email Customer (Claim)</th>
               <th className="px-6 py-3 font-medium">Status</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#E4E2DC]">
-            {SAMPLE_VOUCHERS.map((v) => (
+            {vouchersList.map((v) => (
               <tr key={v.code} className="hover:bg-[#FAF9F6]">
                 <td className="px-6 py-3.5 font-mono text-[#141413] font-medium">
                   {v.code}
@@ -147,6 +178,9 @@ export default function PartnerDashboardPage() {
                 <td className="px-6 py-3.5 text-[#575651]">{v.txId}</td>
                 <td className="px-6 py-3.5 text-[#141413] tabular-nums">
                   Rp{v.amount.toLocaleString("id-ID")}
+                </td>
+                <td className="px-6 py-3.5 text-[#575651]">
+                  {v.claimedByEmail ?? "—"}
                 </td>
                 <td className="px-6 py-3.5">
                   <span className="px-2 py-0.5 rounded-md bg-[#F1F0EB] text-[#141413] font-medium">

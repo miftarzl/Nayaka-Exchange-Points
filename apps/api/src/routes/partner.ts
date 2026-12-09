@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { getCookie } from "hono/cookie";
 import { z } from "zod";
-import { eq, and, or, sql } from "drizzle-orm";
+import { eq, and, or, desc, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { partners, vouchers, users, walletTransactions, wallets, auditLogs } from "@/db/schema";
 import { generateVoucherCode, verifyHmacSignature } from "@/lib/security";
@@ -54,6 +54,40 @@ partnerRoutes.patch("/rate", async (c) => {
   });
 
   return c.json({ point_rate: Number(rateStr) });
+});
+
+partnerRoutes.get("/vouchers", async (c) => {
+  const actor = await getUserFromSessionToken(getCookie(c, SESSION_COOKIE));
+  if (!actor || actor.role !== "PARTNER") {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+
+  const [userRow] = await db
+    .select({ partnerId: users.partnerId })
+    .from(users)
+    .where(eq(users.id, actor.id))
+    .limit(1);
+
+  if (!userRow?.partnerId) {
+    return c.json({ error: "Akun partner belum terhubung" }, 404);
+  }
+
+  const list = await db
+    .select({
+      code: vouchers.code,
+      partnerTxId: vouchers.partnerTxId,
+      amount: vouchers.amount,
+      status: vouchers.status,
+      claimedAt: vouchers.claimedAt,
+      claimedByEmail: users.email,
+    })
+    .from(vouchers)
+    .leftJoin(users, eq(vouchers.claimedBy, users.id))
+    .where(eq(vouchers.partnerId, userRow.partnerId))
+    .orderBy(desc(vouchers.createdAt))
+    .limit(50);
+
+  return c.json({ vouchers: list });
 });
 
 const createVoucherSchema = z.object({

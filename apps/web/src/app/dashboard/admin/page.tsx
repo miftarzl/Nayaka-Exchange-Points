@@ -341,14 +341,19 @@ export default function AdminDashboardPage() {
               placeholder="Nama Partner (misal: Telkomsel)"
               className="w-full rounded-lg bg-[#FAF9F6] border border-[#D6D4CC] px-3.5 py-2 text-sm"
             />
-            <input
-              type="number"
-              min={1}
-              value={partnerRate}
-              onChange={(e) => setPartnerRate(e.target.value)}
-              placeholder="Kurs 1 poin (IDR)"
-              className="w-full rounded-lg bg-[#FAF9F6] border border-[#D6D4CC] px-3.5 py-2 text-sm tabular-nums"
-            />
+            <div>
+              <label className="block text-xs font-medium text-[#575651] mb-1">
+                Kurs 1 Poin Partner (Rp / IDR)
+              </label>
+              <input
+                type="number"
+                min={1}
+                value={partnerRate}
+                onChange={(e) => setPartnerRate(e.target.value)}
+                placeholder="Kurs 1 poin (IDR)"
+                className="w-full rounded-lg bg-[#FAF9F6] border border-[#D6D4CC] px-3.5 py-2 text-sm tabular-nums"
+              />
+            </div>
             <button
               type="submit"
               className="w-full rounded-lg bg-[#141413] text-white py-2 text-xs font-medium hover:bg-[#2C2C2A]"
