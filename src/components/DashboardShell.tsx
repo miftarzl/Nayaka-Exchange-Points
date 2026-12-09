@@ -1,0 +1,134 @@
+import Link from "next/link";
+import {
+  Wallet,
+  ShieldCheck,
+  Building2,
+  UserCog,
+  ArrowLeftRight,
+  Lock,
+} from "lucide-react";
+import type { UserRole } from "@/lib/rbac";
+
+interface DashboardShellProps {
+  role: UserRole;
+  title: string;
+  subtitle: string;
+  children: React.ReactNode;
+}
+
+const NAV_ITEMS: {
+  href: string;
+  label: string;
+  role: UserRole;
+  icon: typeof Wallet;
+}[] = [
+  { href: "/dashboard/user", label: "User Wallet", role: "USER", icon: Wallet },
+  {
+    href: "/dashboard/partner",
+    label: "Partner Portal",
+    role: "PARTNER",
+    icon: Building2,
+  },
+  {
+    href: "/dashboard/admin",
+    label: "Admin Ops",
+    role: "ADMIN",
+    icon: ShieldCheck,
+  },
+  {
+    href: "/dashboard/superadmin",
+    label: "Superadmin",
+    role: "SUPERADMIN",
+    icon: UserCog,
+  },
+];
+
+const ROLE_PILL: Record<UserRole, string> = {
+  USER: "bg-emerald-50 text-emerald-800 border-emerald-200",
+  PARTNER: "bg-sky-50 text-sky-800 border-sky-200",
+  ADMIN: "bg-amber-50 text-amber-800 border-amber-200",
+  SUPERADMIN: "bg-rose-50 text-rose-800 border-rose-200",
+};
+
+export function DashboardShell({
+  role,
+  title,
+  subtitle,
+  children,
+}: DashboardShellProps) {
+  return (
+    <div className="min-h-screen bg-[#F6F5F1] text-[#141413] flex flex-col md:flex-row antialiased">
+      <aside className="w-full md:w-64 border-b md:border-b-0 md:border-r border-[#E4E2DC] bg-white p-5 flex flex-col justify-between">
+        <div>
+          <Link href="/" className="flex items-center gap-3 mb-8 group">
+            <div className="h-9 w-9 rounded-lg bg-[#141413] flex items-center justify-center group-hover:bg-emerald-800 transition-colors">
+              <ArrowLeftRight className="h-4 w-4 text-white" />
+            </div>
+            <div>
+              <p className="font-semibold text-sm tracking-tight text-[#141413]">
+                Nayaka Exchange
+              </p>
+              <p className="text-[11px] text-[#6B6A65]">Loyalty &amp; Wallet Hub</p>
+            </div>
+          </Link>
+
+          <p className="text-[11px] font-medium uppercase tracking-wider text-[#8C8A82] mb-2.5 px-2">
+            Workspace Role
+          </p>
+          <nav className="space-y-1">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const active = item.role === role;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors ${
+                    active
+                      ? "bg-[#141413] text-white"
+                      : "text-[#575651] hover:bg-[#F1F0EB] hover:text-[#141413]"
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="mt-8 pt-4 border-t border-[#E4E2DC] space-y-2.5">
+          <div className="flex items-center justify-between">
+            <span
+              className={`inline-flex items-center px-2.5 py-0.5 rounded-md border text-[11px] font-semibold tracking-wide ${ROLE_PILL[role]}`}
+            >
+              {role}
+            </span>
+            <span className="inline-flex items-center gap-1 text-[11px] text-[#6B6A65]">
+              <Lock className="h-3 w-3" /> TLS + WAF
+            </span>
+          </div>
+          <p className="text-[11px] text-[#8C8A82]">
+            PostgreSQL Ledger • Cloudflare R2
+          </p>
+        </div>
+      </aside>
+
+      <main className="flex-1 p-6 md:p-10 max-w-6xl w-full mx-auto">
+        <header className="mb-8 pb-5 border-b border-[#E4E2DC] flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight text-[#141413]">
+              {title}
+            </h1>
+            <p className="text-sm text-[#6B6A65] mt-1">{subtitle}</p>
+          </div>
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md self-start sm:self-auto">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+            Sistem Operasional
+          </span>
+        </header>
+        {children}
+      </main>
+    </div>
+  );
+}

@@ -1,69 +1,93 @@
-import Image from "next/image";
+import Link from "next/link";
+import {
+  Wallet,
+  Building2,
+  ShieldCheck,
+  UserCog,
+  ArrowUpRight,
+  Lock,
+} from "lucide-react";
 
-export default function Home() {
+const PORTALS = [
+  {
+    href: "/dashboard/user",
+    title: "User Wallet",
+    desc: "Cek saldo aktif, klaim kode voucher partner, dan ajukan pencairan dana (min. Rp50.000, biaya layanan 5% + BI-FAST).",
+    icon: Wallet,
+    badge: "USER",
+  },
+  {
+    href: "/dashboard/partner",
+    title: "Partner Portal",
+    desc: "Pantau penerbitan voucher, volume direct transfer poin, serta dokumentasi API Key & HMAC-SHA256.",
+    icon: Building2,
+    badge: "PARTNER",
+  },
+  {
+    href: "/dashboard/admin",
+    title: "Admin Operations",
+    desc: "Verifikasi & proses pencairan dana, kelola partner aktif, serta monitoring dan revoke voucher.",
+    icon: ShieldCheck,
+    badge: "ADMIN",
+  },
+  {
+    href: "/dashboard/superadmin",
+    title: "Superadmin Governance",
+    desc: "Buat akun Admin baru, atur matriks batasan hak akses (RBAC), dan pantau Audit Log sensitif.",
+    icon: UserCog,
+    badge: "SUPERADMIN",
+  },
+];
+
+export default function HomePage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen bg-[#F6F5F1] text-[#141413] flex flex-col justify-center px-6 py-16 antialiased">
+      <div className="max-w-5xl mx-auto w-full">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white border border-[#E4E2DC] text-[#575651] text-xs font-medium mb-6">
+          <Lock className="h-3.5 w-3.5 text-emerald-700" />
+          Next.js • Drizzle ORM • PostgreSQL Ledger • Cloudflare R2
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <h1 className="text-3xl md:text-5xl font-semibold tracking-tight text-[#141413]">
+          Nayaka Exchange Point
+        </h1>
+        <p className="text-[#575651] mt-3 max-w-2xl text-base leading-relaxed">
+          Platform agregator penukaran poin loyalitas &amp; rewards multi-partner
+          menjadi saldo Nayaka Wallet dengan integrasi Voucher Claim dan Direct
+          Transfer API.
+        </p>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-10">
+          {PORTALS.map((p) => {
+            const Icon = p.icon;
+            return (
+              <Link
+                key={p.href}
+                href={p.href}
+                className="group rounded-xl border border-[#E4E2DC] bg-white p-6 hover:border-[#141413] transition-colors flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-5">
+                    <div className="h-10 w-10 rounded-lg bg-[#F6F5F1] border border-[#E4E2DC] text-[#141413] flex items-center justify-center group-hover:bg-[#141413] group-hover:text-white transition-colors">
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <span className="text-[11px] font-semibold tracking-wide px-2.5 py-0.5 rounded-md bg-[#F6F5F1] border border-[#E4E2DC] text-[#575651]">
+                      {p.badge}
+                    </span>
+                  </div>
+                  <h2 className="text-base font-semibold text-[#141413] flex items-center justify-between">
+                    {p.title}
+                    <ArrowUpRight className="h-4 w-4 text-[#8C8A82] group-hover:text-[#141413] transition-colors" />
+                  </h2>
+                  <p className="text-sm text-[#6B6A65] mt-2 leading-relaxed">
+                    {p.desc}
+                  </p>
+                </div>
+              </Link>
+            );
+          })}
         </div>
-      </main>
+      </div>
     </div>
   );
 }
