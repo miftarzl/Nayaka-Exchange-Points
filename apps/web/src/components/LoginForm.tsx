@@ -118,9 +118,15 @@ export function LoginForm({ portal, title, subtitle, badge }: LoginFormProps) {
           <span className="inline-flex items-center gap-1">
             <Lock className="h-3 w-3" /> Max 5x gagal / 15 menit
           </span>
-          <Link href="/" className="hover:text-[#141413]">
-            Kembali
-          </Link>
+          {portal === "USER" ? (
+            <Link href="/register" className="text-[#141413] font-medium hover:underline">
+              Daftar Akun Baru
+            </Link>
+          ) : (
+            <Link href="/" className="hover:text-[#141413]">
+              Kembali
+            </Link>
+          )}
         </div>
       </div>
     </div>

@@ -52,10 +52,10 @@ export default function LandingPage() {
               Masuk
             </Link>
             <Link
-              href="/dashboard/user"
+              href="/register"
               className="text-xs font-medium bg-[#141413] text-white px-4 py-2 rounded-lg hover:bg-[#2C2C2A] transition-colors"
             >
-              Buka Wallet
+              Daftar
             </Link>
           </div>
         </div>
