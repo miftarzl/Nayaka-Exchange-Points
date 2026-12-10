@@ -10,6 +10,7 @@ import {
   verifyPassword,
   createSessionRecord,
   hashToken,
+  getUserFromSessionToken,
   SESSION_COOKIE,
 } from "@/lib/auth";
 import { sendRegisterOtpEmail } from "@/lib/mailer";
@@ -78,6 +79,12 @@ authRoutes.post("/login", async (c) => {
       role: user.role,
     },
   });
+});
+
+authRoutes.get("/me", async (c) => {
+  const user = await getUserFromSessionToken(getCookie(c, SESSION_COOKIE));
+  if (!user) return c.json({ error: "Unauthorized" }, 401);
+  return c.json({ user });
 });
 
 authRoutes.post("/logout", async (c) => {

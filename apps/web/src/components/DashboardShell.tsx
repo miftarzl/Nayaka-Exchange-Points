@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -62,6 +65,17 @@ export function DashboardShell({
   subtitle,
   children,
 }: DashboardShellProps) {
+  const [sessionRole, setSessionRole] = useState<UserRole>(role);
+
+  useEffect(() => {
+    const apiBase = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+    fetch(`${apiBase}/api/auth/me`, { credentials: "include" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.user?.role) setSessionRole(data.user.role);
+      })
+      .catch(() => {});
+  }, []);
   return (
     <div className="min-h-screen bg-[#F6F5F1] text-[#141413] flex flex-col md:flex-row antialiased">
       <aside className="w-full md:w-64 border-b md:border-b-0 md:border-r border-[#E4E2DC] bg-white p-5 flex flex-col justify-between">
@@ -86,7 +100,7 @@ export function DashboardShell({
             Workspace Role
           </p>
           <nav className="space-y-1">
-            {NAV_ITEMS.filter((item) => item.allowedRoles.includes(role)).map((item) => {
+            {NAV_ITEMS.filter((item) => item.allowedRoles.includes(sessionRole)).map((item) => {
               const Icon = item.icon;
               const active = item.allowedRoles[0] === role;
               return (
@@ -108,12 +122,12 @@ export function DashboardShell({
         </div>
 
         <div className="mt-8 pt-4 border-t border-[#E4E2DC] space-y-2.5">
-          <LogoutButton role={role} />
+          <LogoutButton role={sessionRole} />
           <div className="flex items-center justify-between">
             <span
-              className={`inline-flex items-center px-2.5 py-0.5 rounded-md border text-[11px] font-semibold tracking-wide ${ROLE_PILL[role]}`}
+              className={`inline-flex items-center px-2.5 py-0.5 rounded-md border text-[11px] font-semibold tracking-wide ${ROLE_PILL[sessionRole]}`}
             >
-              {role}
+              {sessionRole}
             </span>
             <span className="inline-flex items-center gap-1 text-[11px] text-[#6B6A65]">
               <Lock className="h-3 w-3" /> TLS + WAF
