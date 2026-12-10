@@ -19,26 +19,31 @@ interface DashboardShellProps {
 const NAV_ITEMS: {
   href: string;
   label: string;
-  role: UserRole;
+  allowedRoles: UserRole[];
   icon: typeof Wallet;
 }[] = [
-  { href: "/dashboard/user", label: "User Wallet", role: "USER", icon: Wallet },
+  {
+    href: "/dashboard/user",
+    label: "User Wallet",
+    allowedRoles: ["USER"],
+    icon: Wallet,
+  },
   {
     href: "/dashboard/partner",
     label: "Partner Portal",
-    role: "PARTNER",
+    allowedRoles: ["PARTNER"],
     icon: Building2,
   },
   {
     href: "/dashboard/admin",
     label: "Admin Ops",
-    role: "ADMIN",
+    allowedRoles: ["ADMIN", "SUPERADMIN"],
     icon: ShieldCheck,
   },
   {
     href: "/dashboard/superadmin",
     label: "Superadmin",
-    role: "SUPERADMIN",
+    allowedRoles: ["SUPERADMIN"],
     icon: UserCog,
   },
 ];
@@ -80,9 +85,9 @@ export function DashboardShell({
             Workspace Role
           </p>
           <nav className="space-y-1">
-            {NAV_ITEMS.map((item) => {
+            {NAV_ITEMS.filter((item) => item.allowedRoles.includes(role)).map((item) => {
               const Icon = item.icon;
-              const active = item.role === role;
+              const active = item.allowedRoles[0] === role;
               return (
                 <Link
                   key={item.href}
