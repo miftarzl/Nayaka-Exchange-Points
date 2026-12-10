@@ -361,7 +361,7 @@ adminRoutes.post("/vouchers/:code/resend", async (c) => {
       .where(eq(vouchers.id, oldV.id));
 
     const newCode = generateVoucherCode("NYK");
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // Batas klaim 10 menit
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
     const [created] = await tx
       .insert(vouchers)
       .values({

@@ -7,14 +7,13 @@
   },
   "segmentPaths": [
     "/_tree",
-    "/_full",
     "/__PAGE__"
   ],
   "prefetchHints": {
-    "hints": 114752,
+    "hints": 64,
     "slots": {
       "children": {
-        "hints": 114848,
+        "hints": 160,
         "slots": null
       }
     }

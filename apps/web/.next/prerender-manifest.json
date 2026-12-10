@@ -2,12 +2,10 @@
   "version": 4,
   "routes": {
     "/": {
-      "renderingMode": "PARTIALLY_STATIC",
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 25234,
-      "experimentalPPR": true,
+      "htmlSize": 26233,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -17,17 +15,11 @@
           "type": "header",
           "key": "content-type",
           "value": "multipart/form-data;.*"
-        },
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(?:[\\w-]-Google|Google-[\\w-]|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight).*"
         }
       ],
       "initialRevalidateSeconds": false,
       "srcRoute": "/",
       "dataRoute": "/index.rsc",
-      "prefetchDataRoute": "/index.rsc",
       "allowHeader": [
         "host",
         "x-matched-path",
@@ -38,12 +30,10 @@
       ]
     },
     "/_global-error": {
-      "renderingMode": "PARTIALLY_STATIC",
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 9621,
-      "experimentalPPR": true,
+      "htmlSize": 9150,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -53,17 +43,11 @@
           "type": "header",
           "key": "content-type",
           "value": "multipart/form-data;.*"
-        },
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(?:[\\w-]-Google|Google-[\\w-]|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight).*"
         }
       ],
       "initialRevalidateSeconds": false,
       "srcRoute": "/_global-error",
       "dataRoute": "/_global-error.rsc",
-      "prefetchDataRoute": "/_global-error.rsc",
       "allowHeader": [
         "host",
         "x-matched-path",
@@ -75,12 +59,10 @@
     },
     "/_not-found": {
       "initialStatus": 404,
-      "renderingMode": "PARTIALLY_STATIC",
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 9063,
-      "experimentalPPR": true,
+      "htmlSize": 8622,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -90,17 +72,11 @@
           "type": "header",
           "key": "content-type",
           "value": "multipart/form-data;.*"
-        },
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(?:[\\w-]-Google|Google-[\\w-]|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight).*"
         }
       ],
       "initialRevalidateSeconds": false,
       "srcRoute": "/_not-found",
       "dataRoute": "/_not-found.rsc",
-      "prefetchDataRoute": "/_not-found.rsc",
       "allowHeader": [
         "host",
         "x-matched-path",
@@ -111,12 +87,10 @@
       ]
     },
     "/admin": {
-      "renderingMode": "PARTIALLY_STATIC",
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 10333,
-      "experimentalPPR": true,
+      "htmlSize": 10156,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -126,17 +100,11 @@
           "type": "header",
           "key": "content-type",
           "value": "multipart/form-data;.*"
-        },
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(?:[\\w-]-Google|Google-[\\w-]|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight).*"
         }
       ],
       "initialRevalidateSeconds": false,
       "srcRoute": "/admin",
       "dataRoute": "/admin.rsc",
-      "prefetchDataRoute": "/admin.rsc",
       "allowHeader": [
         "host",
         "x-matched-path",
@@ -147,12 +115,10 @@
       ]
     },
     "/admin/login": {
-      "renderingMode": "PARTIALLY_STATIC",
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 10847,
-      "experimentalPPR": true,
+      "htmlSize": 10653,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -162,17 +128,11 @@
           "type": "header",
           "key": "content-type",
           "value": "multipart/form-data;.*"
-        },
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(?:[\\w-]-Google|Google-[\\w-]|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight).*"
         }
       ],
       "initialRevalidateSeconds": false,
       "srcRoute": "/admin/login",
       "dataRoute": "/admin/login.rsc",
-      "prefetchDataRoute": "/admin/login.rsc",
       "allowHeader": [
         "host",
         "x-matched-path",
@@ -183,12 +143,10 @@
       ]
     },
     "/dashboard/admin": {
-      "renderingMode": "PARTIALLY_STATIC",
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 19616,
-      "experimentalPPR": true,
+      "htmlSize": 17932,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -198,17 +156,11 @@
           "type": "header",
           "key": "content-type",
           "value": "multipart/form-data;.*"
-        },
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(?:[\\w-]-Google|Google-[\\w-]|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight).*"
         }
       ],
       "initialRevalidateSeconds": false,
       "srcRoute": "/dashboard/admin",
       "dataRoute": "/dashboard/admin.rsc",
-      "prefetchDataRoute": "/dashboard/admin.rsc",
       "allowHeader": [
         "host",
         "x-matched-path",
@@ -219,12 +171,10 @@
       ]
     },
     "/dashboard/partner": {
-      "renderingMode": "PARTIALLY_STATIC",
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 21852,
-      "experimentalPPR": true,
+      "htmlSize": 21618,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -234,17 +184,11 @@
           "type": "header",
           "key": "content-type",
           "value": "multipart/form-data;.*"
-        },
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(?:[\\w-]-Google|Google-[\\w-]|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight).*"
         }
       ],
       "initialRevalidateSeconds": false,
       "srcRoute": "/dashboard/partner",
       "dataRoute": "/dashboard/partner.rsc",
-      "prefetchDataRoute": "/dashboard/partner.rsc",
       "allowHeader": [
         "host",
         "x-matched-path",
@@ -255,12 +199,10 @@
       ]
     },
     "/dashboard/superadmin": {
-      "renderingMode": "PARTIALLY_STATIC",
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 18427,
-      "experimentalPPR": true,
+      "htmlSize": 17641,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -270,17 +212,11 @@
           "type": "header",
           "key": "content-type",
           "value": "multipart/form-data;.*"
-        },
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(?:[\\w-]-Google|Google-[\\w-]|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight).*"
         }
       ],
       "initialRevalidateSeconds": false,
       "srcRoute": "/dashboard/superadmin",
       "dataRoute": "/dashboard/superadmin.rsc",
-      "prefetchDataRoute": "/dashboard/superadmin.rsc",
       "allowHeader": [
         "host",
         "x-matched-path",
@@ -291,12 +227,10 @@
       ]
     },
     "/dashboard/user": {
-      "renderingMode": "PARTIALLY_STATIC",
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 17840,
-      "experimentalPPR": true,
+      "htmlSize": 16174,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -306,17 +240,11 @@
           "type": "header",
           "key": "content-type",
           "value": "multipart/form-data;.*"
-        },
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(?:[\\w-]-Google|Google-[\\w-]|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight).*"
         }
       ],
       "initialRevalidateSeconds": false,
       "srcRoute": "/dashboard/user",
       "dataRoute": "/dashboard/user.rsc",
-      "prefetchDataRoute": "/dashboard/user.rsc",
       "allowHeader": [
         "host",
         "x-matched-path",
@@ -327,12 +255,10 @@
       ]
     },
     "/dashboard/user/withdraw": {
-      "renderingMode": "PARTIALLY_STATIC",
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 19017,
-      "experimentalPPR": true,
+      "htmlSize": 17283,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -342,17 +268,11 @@
           "type": "header",
           "key": "content-type",
           "value": "multipart/form-data;.*"
-        },
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(?:[\\w-]-Google|Google-[\\w-]|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight).*"
         }
       ],
       "initialRevalidateSeconds": false,
       "srcRoute": "/dashboard/user/withdraw",
       "dataRoute": "/dashboard/user/withdraw.rsc",
-      "prefetchDataRoute": "/dashboard/user/withdraw.rsc",
       "allowHeader": [
         "host",
         "x-matched-path",
@@ -362,13 +282,12 @@
         "x-next-revalidate-tag-token"
       ]
     },
-    "/favicon.ico": {
+    "/icon.png": {
       "initialHeaders": {
         "cache-control": "public, max-age=0, must-revalidate",
-        "content-type": "image/x-icon",
-        "x-next-cache-tags": "_N_T_/layout,_N_T_/favicon.ico/layout,_N_T_/favicon.ico/route,_N_T_/favicon.ico"
+        "content-type": "image/png",
+        "x-next-cache-tags": "_N_T_/layout,_N_T_/icon.png/layout,_N_T_/icon.png/route,_N_T_/icon.png"
       },
-      "renderingMode": "STATIC",
       "routeType": "route",
       "response": "complete",
       "compute": "static",
@@ -384,7 +303,7 @@
         }
       ],
       "initialRevalidateSeconds": false,
-      "srcRoute": "/favicon.ico",
+      "srcRoute": "/icon.png",
       "dataRoute": null,
       "allowHeader": [
         "host",
@@ -396,12 +315,10 @@
       ]
     },
     "/login": {
-      "renderingMode": "PARTIALLY_STATIC",
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 10330,
-      "experimentalPPR": true,
+      "htmlSize": 10192,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -411,17 +328,11 @@
           "type": "header",
           "key": "content-type",
           "value": "multipart/form-data;.*"
-        },
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(?:[\\w-]-Google|Google-[\\w-]|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight).*"
         }
       ],
       "initialRevalidateSeconds": false,
       "srcRoute": "/login",
       "dataRoute": "/login.rsc",
-      "prefetchDataRoute": "/login.rsc",
       "allowHeader": [
         "host",
         "x-matched-path",
@@ -432,12 +343,10 @@
       ]
     },
     "/partner": {
-      "renderingMode": "PARTIALLY_STATIC",
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 10321,
-      "experimentalPPR": true,
+      "htmlSize": 10144,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -447,17 +356,11 @@
           "type": "header",
           "key": "content-type",
           "value": "multipart/form-data;.*"
-        },
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(?:[\\w-]-Google|Google-[\\w-]|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight).*"
         }
       ],
       "initialRevalidateSeconds": false,
       "srcRoute": "/partner",
       "dataRoute": "/partner.rsc",
-      "prefetchDataRoute": "/partner.rsc",
       "allowHeader": [
         "host",
         "x-matched-path",
@@ -468,12 +371,10 @@
       ]
     },
     "/partner/login": {
-      "renderingMode": "PARTIALLY_STATIC",
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 10835,
-      "experimentalPPR": true,
+      "htmlSize": 10641,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -483,17 +384,11 @@
           "type": "header",
           "key": "content-type",
           "value": "multipart/form-data;.*"
-        },
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(?:[\\w-]-Google|Google-[\\w-]|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight).*"
         }
       ],
       "initialRevalidateSeconds": false,
       "srcRoute": "/partner/login",
       "dataRoute": "/partner/login.rsc",
-      "prefetchDataRoute": "/partner/login.rsc",
       "allowHeader": [
         "host",
         "x-matched-path",
@@ -504,12 +399,10 @@
       ]
     },
     "/register": {
-      "renderingMode": "PARTIALLY_STATIC",
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 9501,
-      "experimentalPPR": true,
+      "htmlSize": 9528,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -519,17 +412,11 @@
           "type": "header",
           "key": "content-type",
           "value": "multipart/form-data;.*"
-        },
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(?:[\\w-]-Google|Google-[\\w-]|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight).*"
         }
       ],
       "initialRevalidateSeconds": false,
       "srcRoute": "/register",
       "dataRoute": "/register.rsc",
-      "prefetchDataRoute": "/register.rsc",
       "allowHeader": [
         "host",
         "x-matched-path",
@@ -543,8 +430,8 @@
   "dynamicRoutes": {},
   "notFoundRoutes": [],
   "preview": {
-    "previewModeId": "461ba23c180a8b112b6bbaf48857b44e",
-    "previewModeSigningKey": "030a5933bba5f3a638ecb0231b63b01653ca52588e23bce9a330055d3f512124",
-    "previewModeEncryptionKey": "4187e217d0dae0fe6e3dbf6d5fa2ee86e4e83e04f0493809b5c4eef9f05db5bd"
+    "previewModeId": "3ef6c346c8a5c702d4127517351c7900",
+    "previewModeSigningKey": "ae21e4700e71731b8c9289700386a4cf4fb20e986ace3cbe4a45b1af76fd83ed",
+    "previewModeEncryptionKey": "fe0fcd139859541a31e35897d28e421a44c9a28bd6446491421155bec7d25415"
   }
 }

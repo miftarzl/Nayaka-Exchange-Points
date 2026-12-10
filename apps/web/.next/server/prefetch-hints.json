@@ -1,21 +1,21 @@
 {
   "/_global-error": {
-    "hints": 114752,
+    "hints": 64,
     "slots": {
       "children": {
-        "hints": 114848,
+        "hints": 160,
         "slots": null
       }
     }
   },
   "/_not-found": {
-    "hints": 114752,
+    "hints": 64,
     "slots": {
       "children": {
-        "hints": 114784,
+        "hints": 96,
         "slots": {
           "children": {
-            "hints": 114848,
+            "hints": 160,
             "slots": null
           }
         }
@@ -23,16 +23,16 @@
     }
   },
   "/admin/login": {
-    "hints": 114752,
+    "hints": 64,
     "slots": {
       "children": {
-        "hints": 114784,
+        "hints": 96,
         "slots": {
           "children": {
-            "hints": 114784,
+            "hints": 96,
             "slots": {
               "children": {
-                "hints": 114848,
+                "hints": 160,
                 "slots": null
               }
             }
@@ -42,13 +42,13 @@
     }
   },
   "/admin": {
-    "hints": 114752,
+    "hints": 64,
     "slots": {
       "children": {
-        "hints": 114784,
+        "hints": 96,
         "slots": {
           "children": {
-            "hints": 114848,
+            "hints": 160,
             "slots": null
           }
         }
@@ -56,16 +56,16 @@
     }
   },
   "/dashboard/admin": {
-    "hints": 114752,
+    "hints": 64,
     "slots": {
       "children": {
-        "hints": 114784,
+        "hints": 96,
         "slots": {
           "children": {
-            "hints": 114784,
+            "hints": 96,
             "slots": {
               "children": {
-                "hints": 114848,
+                "hints": 160,
                 "slots": null
               }
             }
@@ -75,16 +75,16 @@
     }
   },
   "/dashboard/partner": {
-    "hints": 114752,
+    "hints": 64,
     "slots": {
       "children": {
-        "hints": 114784,
+        "hints": 96,
         "slots": {
           "children": {
-            "hints": 114784,
+            "hints": 96,
             "slots": {
               "children": {
-                "hints": 114848,
+                "hints": 160,
                 "slots": null
               }
             }
@@ -94,16 +94,16 @@
     }
   },
   "/dashboard/superadmin": {
-    "hints": 114752,
+    "hints": 64,
     "slots": {
       "children": {
-        "hints": 114784,
+        "hints": 96,
         "slots": {
           "children": {
-            "hints": 114784,
+            "hints": 96,
             "slots": {
               "children": {
-                "hints": 114848,
+                "hints": 160,
                 "slots": null
               }
             }
@@ -113,16 +113,16 @@
     }
   },
   "/dashboard/user": {
-    "hints": 114752,
+    "hints": 64,
     "slots": {
       "children": {
-        "hints": 114784,
+        "hints": 96,
         "slots": {
           "children": {
-            "hints": 114784,
+            "hints": 96,
             "slots": {
               "children": {
-                "hints": 114848,
+                "hints": 160,
                 "slots": null
               }
             }
@@ -132,19 +132,19 @@
     }
   },
   "/dashboard/user/withdraw": {
-    "hints": 114752,
+    "hints": 64,
     "slots": {
       "children": {
-        "hints": 114784,
+        "hints": 96,
         "slots": {
           "children": {
-            "hints": 114784,
+            "hints": 96,
             "slots": {
               "children": {
-                "hints": 114784,
+                "hints": 96,
                 "slots": {
                   "children": {
-                    "hints": 114848,
+                    "hints": 160,
                     "slots": null
                   }
                 }
@@ -156,13 +156,13 @@
     }
   },
   "/login": {
-    "hints": 114752,
+    "hints": 64,
     "slots": {
       "children": {
-        "hints": 114784,
+        "hints": 96,
         "slots": {
           "children": {
-            "hints": 114848,
+            "hints": 160,
             "slots": null
           }
         }
@@ -170,25 +170,25 @@
     }
   },
   "/": {
-    "hints": 114752,
+    "hints": 64,
     "slots": {
       "children": {
-        "hints": 114848,
+        "hints": 160,
         "slots": null
       }
     }
   },
   "/partner/login": {
-    "hints": 114752,
+    "hints": 64,
     "slots": {
       "children": {
-        "hints": 114784,
+        "hints": 96,
         "slots": {
           "children": {
-            "hints": 114784,
+            "hints": 96,
             "slots": {
               "children": {
-                "hints": 114848,
+                "hints": 160,
                 "slots": null
               }
             }
@@ -198,13 +198,13 @@
     }
   },
   "/partner": {
-    "hints": 114752,
+    "hints": 64,
     "slots": {
       "children": {
-        "hints": 114784,
+        "hints": 96,
         "slots": {
           "children": {
-            "hints": 114848,
+            "hints": 160,
             "slots": null
           }
         }
@@ -212,13 +212,13 @@
     }
   },
   "/register": {
-    "hints": 114752,
+    "hints": 64,
     "slots": {
       "children": {
-        "hints": 114784,
+        "hints": 96,
         "slots": {
           "children": {
-            "hints": 114848,
+            "hints": 160,
             "slots": null
           }
         }

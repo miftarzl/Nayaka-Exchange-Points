@@ -8,7 +8,7 @@
   "/dashboard/superadmin/page": "/dashboard/superadmin",
   "/dashboard/user/page": "/dashboard/user",
   "/dashboard/user/withdraw/page": "/dashboard/user/withdraw",
-  "/favicon.ico/route": "/favicon.ico",
+  "/icon.png/route": "/icon.png",
   "/login/page": "/login",
   "/page": "/",
   "/partner/login/page": "/partner/login",

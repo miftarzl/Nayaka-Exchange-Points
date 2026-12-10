@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { DashboardShell } from "@/components/DashboardShell";
-import { KeyRound, TicketCheck, ArrowUpRight, SlidersHorizontal } from "lucide-react";
+import { KeyRound, TicketCheck, ArrowUpRight, SlidersHorizontal, Copy, Check, Eye, EyeOff, RefreshCw } from "lucide-react";
 
 interface PartnerVoucher {
   code: string;
@@ -23,49 +23,92 @@ interface PartnerDirectTransfer {
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
+function formatDatabaseTimestamp(value: string): string {
+  return new Date(value).toLocaleString("id-ID", { timeZone: "UTC" });
+}
+
 export default function PartnerDashboardPage() {
   const [previewTab, setPreviewTab] = useState<"vouchers" | "direct">("vouchers");
   const [pointRate, setPointRate] = useState("100");
   const [rateSavedMsg, setRateSavedMsg] = useState<string | null>(null);
   const [vouchersList, setVouchersList] = useState<PartnerVoucher[]>([]);
   const [directList, setDirectList] = useState<PartnerDirectTransfer[]>([]);
+  const [partnerName, setPartnerName] = useState("");
+  const [apiKey, setApiKey] = useState("");
+  const [apiSecret, setApiSecret] = useState("");
+  const [showSecret, setShowSecret] = useState(false);
+  const [copiedField, setCopiedField] = useState<"key" | "secret" | null>(null);
+  const [isLoadingData, setIsLoadingData] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const refreshPartnerData = useCallback(async () => {
+    setIsLoadingData(true);
+    setLoadError(null);
+    try {
+      const [credentialsRes, vouchersRes, transfersRes] = await Promise.all([
+        fetch(`${API_BASE}/api/v1/partner/credentials`, { credentials: "include" }),
+        fetch(`${API_BASE}/api/v1/partner/vouchers`, { credentials: "include" }),
+        fetch(`${API_BASE}/api/v1/partner/transfers`, { credentials: "include" }),
+      ]);
+
+      if (!credentialsRes.ok || !vouchersRes.ok || !transfersRes.ok) {
+        throw new Error("Gagal memuat data partner. Silakan coba lagi.");
+      }
+
+      const [credentialsData, vouchersData, transfersData] = await Promise.all([
+        credentialsRes.json(),
+        vouchersRes.json(),
+        transfersRes.json(),
+      ]);
+
+      if (credentialsData.partner) {
+        setPartnerName(credentialsData.partner.name);
+        setApiKey(credentialsData.partner.apiKey);
+        setApiSecret(credentialsData.partner.apiSecret);
+        setPointRate(String(Number(credentialsData.partner.pointRate)));
+      }
+      setVouchersList(
+        (vouchersData.vouchers ?? []).map((v: {
+          code: string;
+          partnerTxId: string;
+          amount: number;
+          status: string;
+          claimedByEmail: string | null;
+          createdAt: string;
+        }) => ({
+          code: v.code,
+          txId: v.partnerTxId,
+          amount: v.amount,
+          status: v.status,
+          claimedByEmail: v.claimedByEmail,
+          createdAt: formatDatabaseTimestamp(v.createdAt),
+        }))
+      );
+      setDirectList(
+        (transfersData.transfers ?? []).map((t: {
+          id: string;
+          partnerTxId: string;
+          amount: number;
+          customerEmail: string;
+          createdAt: string;
+        }) => ({
+          id: t.id,
+          txId: t.partnerTxId,
+          amount: t.amount,
+          customerEmail: t.customerEmail,
+          createdAt: formatDatabaseTimestamp(t.createdAt),
+        }))
+      );
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : "Gagal memuat data partner.");
+    } finally {
+      setIsLoadingData(false);
+    }
+  }, []);
 
   useEffect(() => {
-    fetch(`${API_BASE}/api/v1/partner/vouchers`, { credentials: "include" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data?.vouchers?.length) {
-          setVouchersList(
-            data.vouchers.map((v: { code: string; partnerTxId: string; amount: number; status: string; claimedByEmail: string | null; createdAt: string }) => ({
-              code: v.code,
-              txId: v.partnerTxId,
-              amount: v.amount,
-              status: v.status,
-              claimedByEmail: v.claimedByEmail,
-              createdAt: new Date(v.createdAt).toLocaleString("id-ID"),
-            }))
-          );
-        }
-      })
-      .catch(() => {});
-
-    fetch(`${API_BASE}/api/v1/partner/transfers`, { credentials: "include" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data?.transfers?.length) {
-          setDirectList(
-            data.transfers.map((t: { id: string; partnerTxId: string; amount: number; customerEmail: string; createdAt: string }) => ({
-              id: t.id,
-              txId: t.partnerTxId,
-              amount: t.amount,
-              customerEmail: t.customerEmail,
-              createdAt: new Date(t.createdAt).toLocaleString("id-ID"),
-            }))
-          );
-        }
-      })
-      .catch(() => {});
-  }, []);
+    void refreshPartnerData();
+  }, [refreshPartnerData]);
 
   const numericRate = Math.max(0, Number(pointRate) || 0);
 
@@ -86,6 +129,12 @@ export default function PartnerDashboardPage() {
     } else {
       setRateSavedMsg("Gagal menyimpan kurs ke server.");
     }
+  }
+
+  async function copyCredential(field: "key" | "secret", value: string) {
+    await navigator.clipboard.writeText(value);
+    setCopiedField(field);
+    window.setTimeout(() => setCopiedField(null), 1500);
   }
 
   return (
@@ -167,6 +216,61 @@ export default function PartnerDashboardPage() {
             Integrasi Partner API (HMAC-SHA256 + Idempotency-Key)
           </div>
           <div className="space-y-3 text-xs">
+            {partnerName && (
+              <p className="text-[11px] font-medium text-[#575651]">
+                Partner: <span className="text-[#141413]">{partnerName}</span>
+              </p>
+            )}
+
+            <div className="rounded-lg bg-[#FAF9F6] border border-[#E4E2DC] p-3.5 space-y-3">
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <p className="font-semibold text-[#141413]">API Key</p>
+                  <button
+                    type="button"
+                    onClick={() => copyCredential("key", apiKey)}
+                    disabled={!apiKey}
+                    className="inline-flex items-center gap-1 rounded-md border border-[#D6D4CC] px-2 py-1 text-[11px] text-[#575651] hover:bg-white disabled:opacity-50"
+                  >
+                    {copiedField === "key" ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                    {copiedField === "key" ? "Disalin" : "Salin"}
+                  </button>
+                </div>
+                <code className="block break-all rounded-md border border-[#E4E2DC] bg-white px-2.5 py-2 font-mono text-[11px] text-[#141413]">
+                  {apiKey || "Memuat API key..."}
+                </code>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <p className="font-semibold text-[#141413]">HMAC Secret</p>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setShowSecret((current) => !current)}
+                      disabled={!apiSecret}
+                      className="inline-flex items-center gap-1 rounded-md border border-[#D6D4CC] px-2 py-1 text-[11px] text-[#575651] hover:bg-white disabled:opacity-50"
+                    >
+                      {showSecret ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                      {showSecret ? "Sembunyikan" : "Tampilkan"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => copyCredential("secret", apiSecret)}
+                      disabled={!apiSecret}
+                      className="inline-flex items-center gap-1 rounded-md border border-[#D6D4CC] px-2 py-1 text-[11px] text-[#575651] hover:bg-white disabled:opacity-50"
+                    >
+                      {copiedField === "secret" ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                      {copiedField === "secret" ? "Disalin" : "Salin"}
+                    </button>
+                  </div>
+                </div>
+                <code className="block break-all rounded-md border border-[#E4E2DC] bg-white px-2.5 py-2 font-mono text-[11px] text-[#141413]">
+                  {apiSecret ? (showSecret ? apiSecret : "••••••••••••••••••••••••••••••••") : "Memuat HMAC secret..."}
+                </code>
+              </div>
+            </div>
+
             <div className="rounded-lg bg-[#FAF9F6] border border-[#E4E2DC] p-3.5">
               <p className="font-semibold text-[#141413] mb-1.5">
                 Header Wajib (Semua Request POST)
@@ -190,7 +294,7 @@ export default function PartnerDashboardPage() {
   "partner_tx_id": "TSEL-99102",
   "customer_email": "customer@gmail.com",
   "amount": 50000,
-  "expires_in_hours": 24
+  "expires_in_minutes": 10
 }`}
               </pre>
             </div>
@@ -237,10 +341,27 @@ export default function PartnerDashboardPage() {
               Preview Direct Transfer
             </button>
           </div>
-          <span className="text-xs text-[#6B6A65] flex items-center gap-1">
-            Live Sync <ArrowUpRight className="h-3.5 w-3.5" />
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="text-xs text-[#6B6A65] flex items-center gap-1">
+              Live Sync <ArrowUpRight className="h-3.5 w-3.5" />
+            </span>
+            <button
+              type="button"
+              onClick={() => void refreshPartnerData()}
+              disabled={isLoadingData}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6D4CC] bg-white px-3 py-1.5 text-xs font-medium text-[#141413] hover:bg-[#FAF9F6] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${isLoadingData ? "animate-spin" : ""}`} />
+              {isLoadingData ? "Memuat..." : "Muat Ulang"}
+            </button>
+          </div>
         </div>
+
+        {loadError && (
+          <p role="alert" className="border-b border-red-200 bg-red-50 px-6 py-3 text-xs text-red-700">
+            {loadError}
+          </p>
+        )}
 
         {previewTab === "vouchers" ? (
           <table className="w-full text-left text-xs">

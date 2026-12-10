@@ -8,7 +8,7 @@
   "/dashboard/superadmin/page": "app/dashboard/superadmin/page.js",
   "/dashboard/user/page": "app/dashboard/user/page.js",
   "/dashboard/user/withdraw/page": "app/dashboard/user/withdraw/page.js",
-  "/favicon.ico/route": "app/favicon.ico/route.js",
+  "/icon.png/route": "app/icon.png/route.js",
   "/login/page": "app/login/page.js",
   "/page": "app/page.js",
   "/partner/login/page": "app/partner/login/page.js",

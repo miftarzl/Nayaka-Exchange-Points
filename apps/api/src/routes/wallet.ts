@@ -169,7 +169,7 @@ walletRoutes.post("/claim", async (c) => {
 
   const result = await db.transaction(async (tx) => {
     const lockedVouchers = await tx.execute(
-      sql`SELECT id, partner_id, amount, status, expires_at FROM vouchers WHERE code = ${normalizedCode} FOR UPDATE`
+      sql`SELECT id, partner_id, amount, status, expires_at, expires_at <= (now() AT TIME ZONE 'UTC') AS is_expired FROM vouchers WHERE code = ${normalizedCode} FOR UPDATE`
     );
     const voucher = lockedVouchers[0] as
       | {
@@ -178,6 +178,7 @@ walletRoutes.post("/claim", async (c) => {
           amount: number;
           status: string;
           expires_at: Date;
+          is_expired: boolean;
         }
       | undefined;
 
@@ -185,7 +186,7 @@ walletRoutes.post("/claim", async (c) => {
     if (voucher.status !== "ACTIVE") {
       return { error: `Voucher sudah berstatus ${voucher.status}`, status: 409 as const };
     }
-    if (new Date(voucher.expires_at).getTime() < Date.now()) {
+    if (voucher.is_expired) {
       await tx.update(vouchers).set({ status: "EXPIRED" }).where(eq(vouchers.id, voucher.id));
       return { error: "Kode voucher sudah kedaluwarsa", status: 410 as const };
     }

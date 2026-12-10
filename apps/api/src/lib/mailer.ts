@@ -18,6 +18,19 @@ export async function sendVoucherEmail(
   amount: number,
   expiresAt: Date
 ): Promise<void> {
+  const remainingMinutes =
+    new Date(expiresAt).getTime() > Date.now()
+      ? Math.max(1, Math.ceil((new Date(expiresAt).getTime() - Date.now()) / (60 * 1000)))
+      : 0;
+  const expiryText =
+    remainingMinutes === 0
+      ? "waktu yang ditentukan"
+      : remainingMinutes < 60
+        ? `${remainingMinutes} menit`
+        : remainingMinutes % 60 === 0
+          ? `${remainingMinutes / 60} jam`
+          : `${Math.floor(remainingMinutes / 60)} jam ${remainingMinutes % 60} menit`;
+
   if (!process.env.MAIL_USER || !process.env.MAIL_PASS) {
     console.log(
       `[EMAIL-DEV] Kirim kode voucher ${code} (Rp${amount.toLocaleString("id-ID")}, exp ${expiresAt.toISOString()}) ke ${to}`
@@ -29,7 +42,7 @@ export async function sendVoucherEmail(
     from: `"Nayaka Exchange" <${process.env.MAIL_USER}>`,
     to,
     subject: `Kode Voucher Nayaka Exchange Anda: ${code}`,
-    text: `Halo,\n\nBerikut kode voucher Nayaka Exchange Anda senilai Rp${amount.toLocaleString("id-ID")}:\n\n${code}\n\nSegera klaim di Nayaka Wallet dalam batas waktu 10 menit (berlaku hingga ${expiresAt.toLocaleString("id-ID")}).\n\nTerima kasih,\nNayaka Exchange`,
+    text: `Halo,\n\nBerikut kode voucher Nayaka Exchange Anda senilai Rp${amount.toLocaleString("id-ID")}:\n\n${code}\n\nSegera klaim di Nayaka Wallet dalam batas waktu ${expiryText} (berlaku hingga ${expiresAt.toLocaleString("id-ID")}).\n\nTerima kasih,\nNayaka Exchange`,
   });
 }
 
