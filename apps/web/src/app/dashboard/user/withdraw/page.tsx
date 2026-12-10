@@ -31,6 +31,7 @@ export default function WithdrawPage() {
   const [selectedBankId, setSelectedBankId] = useState("");
   const [withdrawAmount, setWithdrawAmount] = useState("50000");
   const [submittedMsg, setSubmittedMsg] = useState<{ text: string; ok: boolean } | null>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const [bankCode, setBankCode] = useState("BCA");
   const [accNum, setAccNum] = useState("");
@@ -118,6 +119,8 @@ export default function WithdrawPage() {
         text: `Permintaan pencairan Rp${breakdown.amount.toLocaleString("id-ID")} (bersih Rp${breakdown.netAmount.toLocaleString("id-ID")}) berhasil dibuat.`,
         ok: true,
       });
+      setToastMsg("Pencairan berhasil diajukan! Invoice telah dikirim ke email Anda.");
+      setTimeout(() => setToastMsg(null), 4000);
       loadWallet();
     } else {
       setSubmittedMsg({ text: data.error ?? "Gagal mengajukan pencairan", ok: false });
@@ -130,6 +133,11 @@ export default function WithdrawPage() {
       title="Pencairan Dana ke Bank"
       subtitle="Tarik saldo Nayaka Wallet ke rekening bank terverifikasi atas nama Anda sendiri."
     >
+      {toastMsg && (
+        <div className="fixed top-5 right-5 z-50 rounded-xl bg-[#141413] text-white px-4 py-3 text-xs font-medium shadow-lg border border-emerald-500/40">
+          ✓ {toastMsg}
+        </div>
+      )}
       <div className="mb-6">
         <Link
           href="/dashboard/user"

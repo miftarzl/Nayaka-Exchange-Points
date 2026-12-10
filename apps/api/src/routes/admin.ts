@@ -18,7 +18,7 @@ import { getUserFromSessionToken, hashPassword, SESSION_COOKIE } from "@/lib/aut
 import { hasPermission } from "@/lib/rbac";
 import { generateVoucherCode } from "@/lib/security";
 import { uploadPrivateDocument } from "@/lib/r2";
-import { sendVoucherEmail } from "@/lib/mailer";
+import { sendVoucherEmail, sendWithdrawalInvoiceEmail } from "@/lib/mailer";
 import { createXenditPayout } from "@/lib/xendit";
 
 export const adminRoutes = new Hono();
@@ -421,7 +421,7 @@ adminRoutes.post("/withdrawals/:id/process", async (c) => {
   const { action, proof_r2_key } = parsed.data;
   const result = await db.transaction(async (tx) => {
     const lockedWd = await tx.execute(
-      sql`SELECT id, user_id, bank_account_id, amount, net_amount, status FROM withdrawals WHERE id = ${id} FOR UPDATE`
+      sql`SELECT id, user_id, bank_account_id, amount, service_fee, transfer_fee, net_amount, status FROM withdrawals WHERE id = ${id} FOR UPDATE`
     );
     const wd = lockedWd[0] as
       | {
@@ -429,6 +429,8 @@ adminRoutes.post("/withdrawals/:id/process", async (c) => {
           user_id: string;
           bank_account_id: string;
           amount: number;
+          service_fee: number;
+          transfer_fee: number;
           net_amount: number;
           status: string;
         }
@@ -507,10 +509,39 @@ adminRoutes.post("/withdrawals/:id/process", async (c) => {
       ipAddress: c.req.header("x-forwarded-for") ?? null,
     });
 
-    return { status: 200 as const, nextStatus, xenditPayoutId };
+    return { status: 200 as const, nextStatus, xenditPayoutId, wd };
   });
 
   if ("error" in result) return c.json({ error: result.error }, result.status);
+
+  if (result.nextStatus === "SUCCESS") {
+    const [u] = await db
+      .select({ email: users.email, fullName: users.fullName })
+      .from(users)
+      .where(eq(users.id, result.wd.user_id))
+      .limit(1);
+    const [b] = await db
+      .select({ bankCode: bankAccounts.bankCode, accountNumberMasked: bankAccounts.accountNumberMasked })
+      .from(bankAccounts)
+      .where(eq(bankAccounts.id, result.wd.bank_account_id))
+      .limit(1);
+
+    if (u && b) {
+      await sendWithdrawalInvoiceEmail({
+        to: u.email,
+        fullName: u.fullName,
+        withdrawalId: result.wd.id,
+        bankCode: b.bankCode,
+        accountNumberMasked: b.accountNumberMasked,
+        amount: Number(result.wd.amount),
+        serviceFee: Number(result.wd.service_fee),
+        transferFee: Number(result.wd.transfer_fee),
+        netAmount: Number(result.wd.net_amount),
+        status: "SUCCESS",
+      }).catch((err) => console.error("Gagal kirim email konfirmasi SUCCESS:", err));
+    }
+  }
+
   return c.json({
     id,
     status: result.nextStatus,

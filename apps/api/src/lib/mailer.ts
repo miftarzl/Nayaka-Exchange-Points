@@ -70,6 +70,27 @@ export async function sendWithdrawalInvoiceEmail(params: {
       ``,
       `Terima kasih telah menggunakan Nayaka Exchange.`,
     ].join("\n"),
+    html: `
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background:#F6F5F1; padding:32px 16px; color:#141413;">
+        <div style="max-width:520px; margin:0 auto; background:#FFFFFF; border:1px solid #E4E2DC; border-radius:12px; padding:28px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #E4E2DC; padding-bottom:16px; margin-bottom:20px;">
+            <strong style="font-size:16px;">Nayaka Exchange</strong>
+            <span style="font-size:11px; font-weight:600; padding:4px 10px; border-radius:6px; background:#FEF3C7; color:#92400E;">${params.status}</span>
+          </div>
+          <p style="font-size:14px; margin:0 0 8px;">Halo <strong>${params.fullName}</strong>,</p>
+          <p style="font-size:13px; color:#575651; margin:0 0 20px;">Berikut rincian invoice pengajuan pencairan dana Anda:</p>
+          <table style="width:100%; border-collapse:collapse; font-size:13px;">
+            <tr><td style="padding:8px 0; color:#6B6A65;">ID Transaksi</td><td style="padding:8px 0; text-align:right; font-family:monospace;">${params.withdrawalId.slice(0, 8).toUpperCase()}</td></tr>
+            <tr><td style="padding:8px 0; color:#6B6A65;">Rekening Tujuan</td><td style="padding:8px 0; text-align:right;">${params.bankCode} ${params.accountNumberMasked}</td></tr>
+            <tr><td style="padding:8px 0; color:#6B6A65;">Nominal Cair</td><td style="padding:8px 0; text-align:right;">Rp${params.amount.toLocaleString("id-ID")}</td></tr>
+            <tr><td style="padding:8px 0; color:#6B6A65;">Biaya Layanan (5%)</td><td style="padding:8px 0; text-align:right; color:#B91C1C;">-Rp${params.serviceFee.toLocaleString("id-ID")}</td></tr>
+            <tr><td style="padding:8px 0; color:#6B6A65;">Biaya BI-FAST</td><td style="padding:8px 0; text-align:right; color:#B91C1C;">-Rp${params.transferFee.toLocaleString("id-ID")}</td></tr>
+            <tr style="border-top:1px solid #E4E2DC;"><td style="padding:12px 0 0; font-weight:600;">Dana Bersih Diterima</td><td style="padding:12px 0 0; text-align:right; font-weight:700; font-size:15px; color:#047857;">Rp${params.netAmount.toLocaleString("id-ID")}</td></tr>
+          </table>
+          <p style="font-size:11px; color:#8C8A82; margin:24px 0 0; border-top:1px solid #E4E2DC; padding-top:14px;">Email ini dikirim otomatis oleh Nayaka Exchange Point.</p>
+        </div>
+      </div>
+    `,
   });
 }
 
