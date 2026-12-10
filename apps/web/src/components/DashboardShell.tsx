@@ -8,6 +8,7 @@ import {
   Lock,
 } from "lucide-react";
 import type { UserRole } from "@/lib/rbac";
+import { LogoutButton } from "@/components/LogoutButton";
 
 interface DashboardShellProps {
   role: UserRole;
@@ -107,6 +108,7 @@ export function DashboardShell({
         </div>
 
         <div className="mt-8 pt-4 border-t border-[#E4E2DC] space-y-2.5">
+          <LogoutButton role={role} />
           <div className="flex items-center justify-between">
             <span
               className={`inline-flex items-center px-2.5 py-0.5 rounded-md border text-[11px] font-semibold tracking-wide ${ROLE_PILL[role]}`}

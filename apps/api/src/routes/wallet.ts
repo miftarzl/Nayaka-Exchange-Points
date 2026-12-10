@@ -16,6 +16,8 @@ import {
   calculateWithdrawalBreakdown,
   isAccountNameMatched,
 } from "@/lib/security";
+import { verifyBankAccountInquiry } from "@/lib/xendit";
+import { sendWithdrawalInvoiceEmail } from "@/lib/mailer";
 
 export const walletRoutes = new Hono();
 
@@ -116,6 +118,18 @@ walletRoutes.post("/bank-accounts", async (c) => {
     return c.json(
       { error: "Nama pemilik rekening wajib sesuai dengan nama akun Nayaka Anda." },
       403
+    );
+  }
+
+  const inquiry = await verifyBankAccountInquiry({
+    bankCode: parsed.data.bank_code,
+    accountNumber: parsed.data.account_number,
+    expectedHolderName: sessionUser.fullName,
+  });
+  if (!inquiry.valid) {
+    return c.json(
+      { error: inquiry.reason ?? "Nomor rekening tidak valid atau tidak terdaftar." },
+      400
     );
   }
 
@@ -313,6 +327,20 @@ walletRoutes.post("/withdraw", async (c) => {
   if ("error" in result) {
     return c.json({ error: result.error }, result.status);
   }
+
+  await sendWithdrawalInvoiceEmail({
+    to: user.email,
+    fullName: user.fullName,
+    withdrawalId: result.withdrawal.id,
+    bankCode: bank.bankCode,
+    accountNumberMasked: bank.accountNumberMasked,
+    amount: breakdown.amount,
+    serviceFee: breakdown.serviceFee,
+    transferFee: breakdown.transferFee,
+    netAmount: breakdown.netAmount,
+    status: result.withdrawal.status,
+  }).catch((err) => console.error("Gagal kirim invoice email:", err));
+
   return c.json(
     { withdrawal: result.withdrawal, balance_after: result.balanceAfter },
     201

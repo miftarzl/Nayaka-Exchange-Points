@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { Hono } from "hono";
 import { setCookie, deleteCookie, getCookie } from "hono/cookie";
 import { z } from "zod";
@@ -11,6 +12,7 @@ import {
   hashToken,
   SESSION_COOKIE,
 } from "@/lib/auth";
+import { sendRegisterOtpEmail } from "@/lib/mailer";
 
 export const authRoutes = new Hono();
 
@@ -87,22 +89,60 @@ authRoutes.post("/logout", async (c) => {
   return c.json({ message: "Logged out" });
 });
 
+// shortcut: in-memory OTP store (TTL 5 menit); di produksi gunakan Redis
+const registerOtpStore = new Map<string, { otp: string; expiresAt: number }>();
+
+authRoutes.post("/register/request-otp", async (c) => {
+  const body = await c.req.json().catch(() => null);
+  const emailParsed = z.object({ email: z.string().email() }).safeParse(body);
+  if (!emailParsed.success) {
+    return c.json({ error: "Email tidak valid" }, 400);
+  }
+
+  const normalizedEmail = emailParsed.data.email.toLowerCase();
+  const existing = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.email, normalizedEmail))
+    .limit(1);
+
+  if (existing.length > 0) {
+    return c.json({ error: "Email sudah terdaftar" }, 409);
+  }
+
+  const otp = String(crypto.randomInt(100000, 999999));
+  registerOtpStore.set(normalizedEmail, {
+    otp,
+    expiresAt: Date.now() + 5 * 60 * 1000, // Berlaku 5 menit
+  });
+
+  await sendRegisterOtpEmail(normalizedEmail, otp);
+  return c.json({ message: "Kode OTP dikirim ke email (berlaku 5 menit)" });
+});
+
 const registerSchema = z.object({
   full_name: z.string().min(2).max(100),
   email: z.string().email(),
   phone: z.string().min(8).max(20),
   password: z.string().min(8),
+  otp: z.string().length(6),
 });
 
 authRoutes.post("/register", async (c) => {
   const body = await c.req.json().catch(() => null);
   const parsed = registerSchema.safeParse(body);
   if (!parsed.success) {
-    return c.json({ error: "Data registrasi tidak valid" }, 400);
+    return c.json({ error: "Data registrasi atau OTP tidak valid" }, 400);
   }
 
-  const { full_name, email, phone, password } = parsed.data;
+  const { full_name, email, phone, password, otp } = parsed.data;
   const normalizedEmail = email.toLowerCase();
+
+  const storedOtp = registerOtpStore.get(normalizedEmail);
+  if (!storedOtp || storedOtp.expiresAt < Date.now() || storedOtp.otp !== otp) {
+    return c.json({ error: "Kode OTP salah atau sudah kedaluwarsa (maks 5 menit)" }, 400);
+  }
+  registerOtpStore.delete(normalizedEmail);
 
   const existing = await db
     .select({ id: users.id })

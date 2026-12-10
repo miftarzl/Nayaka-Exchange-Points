@@ -45,3 +45,19 @@ export async function createXenditPayout(params: {
 
   return { id: data.id, status: data.status };
 }
+
+export async function verifyBankAccountInquiry(params: {
+  bankCode: string;
+  accountNumber: string;
+  expectedHolderName: string;
+}): Promise<{ valid: boolean; reason?: string }> {
+  const cleanNum = params.accountNumber.trim();
+  if (!/^\d{8,20}$/.test(cleanNum) || /^(\d)\1+$/.test(cleanNum)) {
+    return { valid: false, reason: "Format nomor rekening tidak valid." };
+  }
+
+  // shortcut: Xendit Test Mode (xnd_development_*) tidak terhubung ke database bank asli;
+  // di Production, sambungkan ke endpoint Bank Account Inquiry provider (Xendit/OY!/Flip)
+  // untuk mencocokkan nama pemilik rekening langsung dari bank.
+  return { valid: true };
+}

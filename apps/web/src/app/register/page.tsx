@@ -9,14 +9,39 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
 export default function RegisterPage() {
   const router = useRouter();
+  const [step, setStep] = useState<"form" | "otp">("form");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
+  const [otp, setOtp] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleRequestOtp(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/auth/register/request-otp`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Gagal mengirim OTP");
+        return;
+      }
+      setStep("otp");
+    } catch {
+      setError("Terjadi kesalahan jaringan");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleVerifyRegister(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     setLoading(true);
@@ -30,6 +55,7 @@ export default function RegisterPage() {
           email,
           phone,
           password,
+          otp,
         }),
       });
       const data = await res.json();
@@ -63,58 +89,96 @@ export default function RegisterPage() {
 
         <h1 className="text-xl font-semibold tracking-tight">Daftar Akun Baru</h1>
         <p className="text-xs text-[#6B6A65] mt-1">
-          Gunakan nama lengkap sesuai rekening bank untuk pencairan dana.
+          {step === "form"
+            ? "Gunakan nama lengkap sesuai rekening bank untuk pencairan dana."
+            : `Masukkan 6 digit kode OTP yang dikirim ke ${email} (berlaku 5 menit).`}
         </p>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-3.5">
-          <input
-            type="text"
-            required
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            placeholder="Nama Lengkap (Sesuai KTP/Rekening)"
-            className="w-full rounded-lg bg-[#FAF9F6] border border-[#D6D4CC] px-3.5 py-2.5 text-sm"
-          />
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Email"
-            className="w-full rounded-lg bg-[#FAF9F6] border border-[#D6D4CC] px-3.5 py-2.5 text-sm"
-          />
-          <input
-            type="text"
-            required
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="No. HP (08...)"
-            className="w-full rounded-lg bg-[#FAF9F6] border border-[#D6D4CC] px-3.5 py-2.5 text-sm"
-          />
-          <input
-            type="password"
-            required
-            minLength={8}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Password (min. 8 karakter)"
-            className="w-full rounded-lg bg-[#FAF9F6] border border-[#D6D4CC] px-3.5 py-2.5 text-sm"
-          />
+        {step === "form" ? (
+          <form onSubmit={handleRequestOtp} className="mt-6 space-y-3.5">
+            <input
+              type="text"
+              required
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder="Nama Lengkap (Sesuai KTP/Rekening)"
+              className="w-full rounded-lg bg-[#FAF9F6] border border-[#D6D4CC] px-3.5 py-2.5 text-sm"
+            />
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Email"
+              className="w-full rounded-lg bg-[#FAF9F6] border border-[#D6D4CC] px-3.5 py-2.5 text-sm"
+            />
+            <input
+              type="text"
+              required
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="No. HP (08...)"
+              className="w-full rounded-lg bg-[#FAF9F6] border border-[#D6D4CC] px-3.5 py-2.5 text-sm"
+            />
+            <input
+              type="password"
+              required
+              minLength={8}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Password (min. 8 karakter)"
+              className="w-full rounded-lg bg-[#FAF9F6] border border-[#D6D4CC] px-3.5 py-2.5 text-sm"
+            />
 
-          {error && (
-            <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-3">
-              {error}
-            </p>
-          )}
+            {error && (
+              <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-3">
+                {error}
+              </p>
+            )}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-lg bg-[#141413] hover:bg-[#2C2C2A] disabled:opacity-50 py-2.5 text-sm font-medium text-white transition-colors"
-          >
-            {loading ? "Mendaftarkan..." : "Daftar Sekarang"}
-          </button>
-        </form>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-lg bg-[#141413] hover:bg-[#2C2C2A] disabled:opacity-50 py-2.5 text-sm font-medium text-white transition-colors"
+            >
+              {loading ? "Mengirim OTP..." : "Kirim Kode OTP ke Email"}
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={handleVerifyRegister} className="mt-6 space-y-3.5">
+            <input
+              type="text"
+              required
+              maxLength={6}
+              value={otp}
+              onChange={(e) => setOtp(e.target.value)}
+              placeholder="6 Digit Kode OTP"
+              className="w-full rounded-lg bg-[#FAF9F6] border border-[#D6D4CC] px-3.5 py-2.5 text-sm font-mono tracking-widest text-center"
+            />
+
+            {error && (
+              <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-3">
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-lg bg-[#141413] hover:bg-[#2C2C2A] disabled:opacity-50 py-2.5 text-sm font-medium text-white transition-colors"
+            >
+              {loading ? "Memverifikasi..." : "Verifikasi & Daftar"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setStep("form")}
+              className="w-full text-xs text-[#6B6A65] hover:text-[#141413] py-1"
+            >
+              Ubah data / Kirim ulang
+            </button>
+          </form>
+        )}
 
         <div className="mt-5 pt-4 border-t border-[#E4E2DC] text-center text-xs text-[#6B6A65]">
           Sudah punya akun?{" "}
