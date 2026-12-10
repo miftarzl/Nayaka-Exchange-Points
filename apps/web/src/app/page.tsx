@@ -62,34 +62,49 @@ export default function LandingPage() {
       </header>
 
       {/* Hero Section */}
-      <section className="max-w-6xl mx-auto px-6 pt-16 pb-20">
-        <div className="max-w-3xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white border border-[#E4E2DC] text-xs font-medium text-[#575651] mb-6">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-            Penukaran Poin Loyalitas &amp; Rewards
-          </div>
-          <h1 className="text-4xl md:text-6xl font-semibold tracking-tight text-[#141413] leading-[1.08]">
-            Ubah Poin Loyalitas Jadi Saldo Tunai di Satu Wallet.
-          </h1>
-          <p className="text-base md:text-lg text-[#575651] mt-5 leading-relaxed max-w-2xl">
-            Tukarkan poin dari berbagai aplikasi favorit Anda melalui klaim kode
-            voucher atau transfer langsung, lalu cairkan ke rekening bank kapan
-            saja.
-          </p>
+      <section className="max-w-6xl mx-auto px-6 pt-14 pb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-7">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white border border-[#E4E2DC] text-xs font-medium text-[#575651] mb-6">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+              Penukaran Poin Loyalitas &amp; Rewards
+            </div>
+            <h1 className="text-4xl md:text-5xl font-semibold tracking-tight text-[#141413] leading-[1.1]">
+              Ubah Poin Loyalitas Jadi Saldo Tunai di Satu Wallet.
+            </h1>
+            <p className="text-base md:text-lg text-[#575651] mt-5 leading-relaxed max-w-xl">
+              Tukarkan poin dari berbagai aplikasi favorit Anda melalui klaim
+              kode voucher atau transfer langsung, lalu cairkan ke rekening bank
+              kapan saja.
+            </p>
 
-          <div className="flex flex-wrap items-center gap-3 mt-8">
-            <Link
-              href="/dashboard/user"
-              className="inline-flex items-center gap-2 bg-[#141413] text-white text-sm font-medium px-5 py-3 rounded-lg hover:bg-[#2C2C2A] transition-colors"
-            >
-              Mulai Klaim Poin <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              href="/dashboard/user/withdraw"
-              className="inline-flex items-center gap-2 bg-white border border-[#D6D4CC] text-[#141413] text-sm font-medium px-5 py-3 rounded-lg hover:border-[#141413] transition-colors"
-            >
-              Pencairan Bank
-            </Link>
+            <div className="flex flex-wrap items-center gap-3 mt-8">
+              <Link
+                href="/dashboard/user"
+                className="inline-flex items-center gap-2 bg-[#141413] text-white text-sm font-medium px-5 py-3 rounded-lg hover:bg-[#2C2C2A] transition-colors"
+              >
+                Mulai Klaim Poin <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/dashboard/user/withdraw"
+                className="inline-flex items-center gap-2 bg-white border border-[#D6D4CC] text-[#141413] text-sm font-medium px-5 py-3 rounded-lg hover:border-[#141413] transition-colors"
+              >
+                Pencairan Bank
+              </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5">
+            <div className="rounded-2xl border border-[#E4E2DC] bg-white p-2 shadow-sm">
+              <Image
+                src="/landing-hero.png"
+                alt="Nayaka Exchange Point Illustration"
+                width={640}
+                height={480}
+                priority
+                className="w-full h-auto rounded-xl object-cover"
+              />
+            </div>
           </div>
         </div>
 
