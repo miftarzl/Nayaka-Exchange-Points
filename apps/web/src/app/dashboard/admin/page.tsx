@@ -75,6 +75,7 @@ export default function AdminDashboardPage() {
   const [uPassword, setUPassword] = useState("");
   const [uRole, setURole] = useState<"USER" | "PARTNER" | "ADMIN">("USER");
   const [uPartnerId, setUPartnerId] = useState("");
+  const [roleFilter, setRoleFilter] = useState<"ALL" | "USER" | "PARTNER" | "ADMIN" | "SUPERADMIN">("ALL");
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   async function loadOverview() {
@@ -628,6 +629,27 @@ export default function AdminDashboardPage() {
           </form>
 
           <div className="lg:col-span-2 rounded-xl border border-[#E4E2DC] bg-white overflow-x-auto">
+            <div className="px-6 py-3.5 border-b border-[#E4E2DC] flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[#141413]">
+                Daftar Akun ({usersList.filter((u) => roleFilter === "ALL" || u.role === roleFilter).length})
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {(["ALL", "USER", "PARTNER", "ADMIN", "SUPERADMIN"] as const).map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => setRoleFilter(r)}
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors ${
+                      roleFilter === r
+                        ? "bg-[#141413] text-white"
+                        : "bg-[#FAF9F6] border border-[#E4E2DC] text-[#575651] hover:text-[#141413]"
+                    }`}
+                  >
+                    {r}
+                  </button>
+                ))}
+              </div>
+            </div>
             <table className="w-full text-left text-xs">
               <thead className="bg-[#FAF9F6] text-[#6B6A65] border-b border-[#E4E2DC]">
                 <tr>
@@ -638,7 +660,9 @@ export default function AdminDashboardPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E4E2DC]">
-                {usersList.map((u) => (
+                {usersList
+                  .filter((u) => roleFilter === "ALL" || u.role === roleFilter)
+                  .map((u) => (
                   <tr key={u.id}>
                     <td className="px-6 py-3.5 font-medium text-[#141413]">{u.fullName}</td>
                     <td className="px-6 py-3.5 text-[#575651]">

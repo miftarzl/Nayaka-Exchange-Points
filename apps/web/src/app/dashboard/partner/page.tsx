@@ -21,25 +21,14 @@ interface PartnerDirectTransfer {
   createdAt: string;
 }
 
-const SAMPLE_VOUCHERS: PartnerVoucher[] = [
-  { code: "NYK-8H2K-P9LM-3QWX", txId: "TSEL-99102", amount: 50_000, status: "CLAIMED", claimedByEmail: "budi@gmail.com", createdAt: "2026-12-09 14:20" },
-  { code: "NYK-4R7T-V2BN-9YZA", txId: "TSEL-99103", amount: 25_000, status: "ACTIVE", claimedByEmail: null, createdAt: "2026-12-09 14:35" },
-  { code: "NYK-6M3P-W8XC-5KJD", txId: "TSEL-99088", amount: 100_000, status: "EXPIRED", claimedByEmail: null, createdAt: "2026-12-08 09:10" },
-];
-
-const SAMPLE_DIRECT: PartnerDirectTransfer[] = [
-  { id: "TX-1", txId: "TSEL-DIR-801", amount: 75_000, customerEmail: "siti@gmail.com", createdAt: "2026-12-09 14:40" },
-  { id: "TX-2", txId: "TSEL-DIR-802", amount: 120_000, customerEmail: "andi@gmail.com", createdAt: "2026-12-09 14:52" },
-];
-
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
 export default function PartnerDashboardPage() {
   const [previewTab, setPreviewTab] = useState<"vouchers" | "direct">("vouchers");
   const [pointRate, setPointRate] = useState("100");
   const [rateSavedMsg, setRateSavedMsg] = useState<string | null>(null);
-  const [vouchersList, setVouchersList] = useState<PartnerVoucher[]>(SAMPLE_VOUCHERS);
-  const [directList, setDirectList] = useState<PartnerDirectTransfer[]>(SAMPLE_DIRECT);
+  const [vouchersList, setVouchersList] = useState<PartnerVoucher[]>([]);
+  const [directList, setDirectList] = useState<PartnerDirectTransfer[]>([]);
 
   useEffect(() => {
     fetch(`${API_BASE}/api/v1/partner/vouchers`, { credentials: "include" })
@@ -80,12 +69,23 @@ export default function PartnerDashboardPage() {
 
   const numericRate = Math.max(0, Number(pointRate) || 0);
 
-  function handleSaveRate(e: React.FormEvent) {
+  async function handleSaveRate(e: React.FormEvent) {
     e.preventDefault();
     if (numericRate <= 0) return;
-    setRateSavedMsg(
-      `Kurs disimpan: 1 Poin = Rp${numericRate.toLocaleString("id-ID")} (1.000 poin = Rp${(numericRate * 1000).toLocaleString("id-ID")}).`
-    );
+    setRateSavedMsg(null);
+    const res = await fetch(`${API_BASE}/api/v1/partner/rate`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ point_rate: numericRate }),
+    });
+    if (res.ok) {
+      setRateSavedMsg(
+        `Kurs disimpan: 1 Poin = Rp${numericRate.toLocaleString("id-ID")} (1.000 poin = Rp${(numericRate * 1000).toLocaleString("id-ID")}).`
+      );
+    } else {
+      setRateSavedMsg("Gagal menyimpan kurs ke server.");
+    }
   }
 
   return (
@@ -98,18 +98,19 @@ export default function PartnerDashboardPage() {
         <div className="rounded-xl border border-[#E4E2DC] bg-white p-5">
           <p className="text-xs font-medium text-[#6B6A65]">Total Voucher Diterbitkan</p>
           <p className="text-2xl font-semibold text-[#141413] mt-1.5 tabular-nums">
-            1.284
+            {vouchersList.length}
           </p>
           <p className="text-xs text-sky-700 mt-2 flex items-center gap-1 font-medium">
-            <TicketCheck className="h-3.5 w-3.5" /> 91% sudah diklaim user
+            <TicketCheck className="h-3.5 w-3.5" />{" "}
+            {vouchersList.filter((v) => v.status === "CLAIMED").length} sudah diklaim user
           </p>
         </div>
         <div className="rounded-xl border border-[#E4E2DC] bg-white p-5">
           <p className="text-xs font-medium text-[#6B6A65]">Volume Direct Transfer</p>
           <p className="text-2xl font-semibold text-emerald-700 mt-1.5 tabular-nums">
-            Rp84.500.000
+            Rp{directList.reduce((sum, t) => sum + Number(t.amount), 0).toLocaleString("id-ID")}
           </p>
-          <p className="text-xs text-[#8C8A82] mt-2">Bulan berjalan</p>
+          <p className="text-xs text-[#8C8A82] mt-2">{directList.length} transaksi</p>
         </div>
         <div className="rounded-xl border border-[#E4E2DC] bg-white p-5">
           <p className="text-xs font-medium text-[#6B6A65]">Kurs Aktif</p>

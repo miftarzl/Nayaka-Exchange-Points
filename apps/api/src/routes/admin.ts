@@ -608,44 +608,52 @@ adminRoutes.post("/users", async (c) => {
     );
   }
 
-  const created = await db.transaction(async (tx) => {
-    const [u] = await tx
-      .insert(users)
-      .values({
-        fullName: full_name,
-        email: email.toLowerCase(),
-        phone,
-        passwordHash: hashPassword(password),
-        role,
-        partnerId: role === "PARTNER" ? partner_id ?? null : null,
-      })
-      .returning({
-        id: users.id,
-        fullName: users.fullName,
-        email: users.email,
-        phone: users.phone,
-        role: users.role,
-        isActive: users.isActive,
+  try {
+    const created = await db.transaction(async (tx) => {
+      const [u] = await tx
+        .insert(users)
+        .values({
+          fullName: full_name,
+          email: email.toLowerCase(),
+          phone,
+          passwordHash: hashPassword(password),
+          role,
+          partnerId: role === "PARTNER" ? partner_id ?? null : null,
+        })
+        .returning({
+          id: users.id,
+          fullName: users.fullName,
+          email: users.email,
+          phone: users.phone,
+          role: users.role,
+          isActive: users.isActive,
+        });
+
+      if (role === "USER") {
+        await tx.insert(wallets).values({ userId: u.id, balance: 0 });
+      }
+
+      await tx.insert(auditLogs).values({
+        actorId: actor.id,
+        actorRole: actor.role,
+        action: `CREATE_USER_${role}`,
+        targetType: "USER",
+        targetId: u.id,
+        metadata: JSON.stringify({ email: u.email, role }),
+        ipAddress: c.req.header("x-forwarded-for") ?? null,
       });
 
-    if (role === "USER") {
-      await tx.insert(wallets).values({ userId: u.id, balance: 0 });
-    }
-
-    await tx.insert(auditLogs).values({
-      actorId: actor.id,
-      actorRole: actor.role,
-      action: `CREATE_USER_${role}`,
-      targetType: "USER",
-      targetId: u.id,
-      metadata: JSON.stringify({ email: u.email, role }),
-      ipAddress: c.req.header("x-forwarded-for") ?? null,
+      return u;
     });
 
-    return u;
-  });
-
-  return c.json({ user: created }, 201);
+    return c.json({ user: created }, 201);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "";
+    if (msg.includes("unique") || msg.includes("duplicate")) {
+      return c.json({ error: "Email atau nomor HP sudah terdaftar" }, 409);
+    }
+    return c.json({ error: "Gagal membuat akun baru" }, 500);
+  }
 });
 
 const updateUserSchema = z.object({
