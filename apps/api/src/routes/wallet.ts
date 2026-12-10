@@ -86,7 +86,16 @@ walletRoutes.get("/me", async (c) => {
     user: sessionUser,
     balance: wallet ? Number(wallet.balance) : 0,
     bankAccounts: banks,
-    transactions: txs,
+    transactions: txs.map((t) => {
+      const matchedWd = wds.find((w) => w.id === t.referenceId);
+      return {
+        ...t,
+        status:
+          t.type === "WITHDRAWAL_HOLD" && matchedWd
+            ? matchedWd.status
+            : "SUCCESS",
+      };
+    }),
     withdrawals: wds,
   });
 });

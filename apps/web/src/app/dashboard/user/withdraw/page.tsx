@@ -35,6 +35,7 @@ export default function WithdrawPage() {
   const [bankCode, setBankCode] = useState("BCA");
   const [accNum, setAccNum] = useState("");
   const [accHolder, setAccHolder] = useState("");
+  const [bankMsg, setBankMsg] = useState<{ text: string; ok: boolean } | null>(null);
 
   async function loadWallet() {
     try {
@@ -73,7 +74,7 @@ export default function WithdrawPage() {
 
   async function handleAddBank(e: React.FormEvent) {
     e.preventDefault();
-    setSubmittedMsg(null);
+    setBankMsg(null);
     const res = await fetch(`${API_BASE}/api/v1/wallet/bank-accounts`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -88,10 +89,13 @@ export default function WithdrawPage() {
     if (res.ok) {
       setAccNum("");
       setAccHolder("");
-      setSubmittedMsg({ text: "Rekening bank berhasil ditambahkan.", ok: true });
+      setBankMsg({
+        text: `Rekening ${data.bankAccount.bankCode} ${data.bankAccount.accountNumberMasked} berhasil ditambahkan & terverifikasi (nama sesuai akun Nayaka).`,
+        ok: true,
+      });
       loadWallet();
     } else {
-      setSubmittedMsg({ text: data.error ?? "Gagal menambah rekening", ok: false });
+      setBankMsg({ text: data.error ?? "Gagal menambah rekening", ok: false });
     }
   }
 
@@ -249,6 +253,17 @@ export default function WithdrawPage() {
             >
               <Plus className="h-3.5 w-3.5" /> Simpan Rekening
             </button>
+            {bankMsg && (
+              <p
+                className={`text-xs rounded-lg p-3 border ${
+                  bankMsg.ok
+                    ? "text-emerald-800 bg-emerald-50 border-emerald-200"
+                    : "text-rose-700 bg-rose-50 border-rose-200"
+                }`}
+              >
+                {bankMsg.text}
+              </p>
+            )}
           </form>
         </div>
 

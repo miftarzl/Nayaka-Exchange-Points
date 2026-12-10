@@ -14,6 +14,7 @@ interface WalletTx {
   amount: number;
   balanceAfter: number;
   referenceId: string;
+  status: string;
   createdAt: string;
 }
 
@@ -153,14 +154,15 @@ export default function UserDashboardPage() {
             <thead className="bg-[#FAF9F6] text-[#6B6A65] border-b border-[#E4E2DC]">
               <tr>
                 <th className="px-4 py-2.5 font-medium">Tipe</th>
-                <th className="px-4 py-2.5 font-medium">Referensi</th>
+                <th className="px-4 py-2.5 font-medium">Kode Transaksi</th>
+                <th className="px-4 py-2.5 font-medium">Status</th>
                 <th className="px-4 py-2.5 font-medium">Nominal</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E4E2DC]">
               {transactions.length === 0 ? (
                 <tr>
-                  <td colSpan={3} className="px-4 py-6 text-center text-[#8C8A82]">
+                  <td colSpan={4} className="px-4 py-6 text-center text-[#8C8A82]">
                     Belum ada transaksi.
                   </td>
                 </tr>
@@ -168,7 +170,22 @@ export default function UserDashboardPage() {
                 transactions.map((t) => (
                   <tr key={t.id}>
                     <td className="px-4 py-3 font-medium">{t.type}</td>
-                    <td className="px-4 py-3 font-mono text-[#575651]">{t.referenceId}</td>
+                    <td className="px-4 py-3 font-mono text-[#575651] text-[11px]">
+                      {t.referenceId}
+                    </td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`px-2 py-0.5 rounded text-[11px] font-medium ${
+                          t.status === "SUCCESS"
+                            ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                            : t.status === "PENDING"
+                            ? "bg-amber-50 text-amber-800 border border-amber-200"
+                            : "bg-rose-50 text-rose-800 border border-rose-200"
+                        }`}
+                      >
+                        {t.status}
+                      </span>
+                    </td>
                     <td
                       className={`px-4 py-3 font-semibold tabular-nums ${
                         t.amount >= 0 ? "text-emerald-700" : "text-rose-700"
