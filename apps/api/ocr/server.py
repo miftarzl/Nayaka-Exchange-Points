@@ -25,8 +25,8 @@ SUPPORTED_IMAGE_TYPES = {
 
 app = FastAPI()
 ocr = PaddleOCR(
-    text_detection_model_name="PP-OCRv6_medium_det",
-    text_recognition_model_name="PP-OCRv6_medium_rec",
+    text_detection_model_name="PP-OCRv6_small_det",
+    text_recognition_model_name="PP-OCRv6_small_rec",
     engine="paddle_static",
     engine_config={
         "device_type": "cpu",

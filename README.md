@@ -22,7 +22,7 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 ## Split-bill receipt OCR
 
-Receipt scanning uses the PaddleOCR PP-OCRv6 multilingual model on a private service alongside the API. Receipt images are sent only to the application's API/OCR service and are removed after processing; the model weights are downloaded on the first OCR-service start.
+Receipt scanning uses the faster PaddleOCR PP-OCRv6 small multilingual model on a private service alongside the API. Receipt images are sent only to the application's API/OCR service and are removed after processing; the model weights are downloaded on the first OCR-service start.
 
 Install Python 3.9 or later and prepare the OCR environment from the repository root:
 

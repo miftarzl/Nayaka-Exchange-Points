@@ -130,7 +130,7 @@ const receiptWithSplitRows = parseReceiptText(
     "PCS=",
     "26.818,18",
     "BARIS=7",
-    ",QTY7",
+    ",OTY 7",
     "180.909.09",
     "Pajak",
     "18.090,91",

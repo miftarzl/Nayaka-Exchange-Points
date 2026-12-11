@@ -52,15 +52,13 @@ function isItemCountLine(normalizedLine: string): boolean {
 
 function isItemDetailLine(normalizedLine: string): boolean {
   const line = normalizedLine.replace(/^[\s=,:;]+/, "");
-  return /^(?:qty(?:\b|\d)|quantity\b|x\s*\d|×\s*\d|pcs?\b|unit\b|buah\b|\d+(?:[.,]\d+)?\s*(?:pcs?\b|unit\b|buah\b)|\d+(?:[.,]\d+)?\s*[x×])/.test(
-    line
-  );
+  return /^(?:(?:qty|oty|0ty)(?:\b|\d)|quantity\b|x\s*\d|×\s*\d|pcs?\b|unit\b|buah\b|\d+(?:[.,]\d+)?\s*(?:pcs?\b|unit\b|buah\b)|\d+(?:[.,]\d+)?\s*[x×])/.test(line);
 }
 
 function parseItemQuantity(normalizedLine: string): number | null {
   const line = normalizedLine.replace(/^[\s=,:;]+/, "");
   const match = line.match(
-    /^(?:qty|quantity)\s*[=:]?\s*(\d+(?:[.,]\d+)?)$|^[x×]\s*(\d+(?:[.,]\d+)?)$|^(\d+(?:[.,]\d+)?)\s*(?:pcs?\b|unit\b|buah\b|[x×])/
+    /^(?:qty|oty|0ty|quantity)\s*[=:]?\s*(\d+(?:[.,]\d+)?)$|^[x×]\s*(\d+(?:[.,]\d+)?)$|^(\d+(?:[.,]\d+)?)\s*(?:pcs?\b|unit\b|buah\b|[x×])/
   );
   const quantityText = match?.slice(1).find(Boolean);
   if (!quantityText) return null;
