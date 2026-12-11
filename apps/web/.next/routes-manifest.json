@@ -84,6 +84,12 @@
       "namedRegex": "^/dashboard/user(?:/)?$"
     },
     {
+      "page": "/dashboard/user/split-bill",
+      "regex": "^/dashboard/user/split\\-bill(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/user/split\\-bill(?:/)?$"
+    },
+    {
       "page": "/dashboard/user/withdraw",
       "regex": "^/dashboard/user/withdraw(?:/)?$",
       "routeKeys": {},

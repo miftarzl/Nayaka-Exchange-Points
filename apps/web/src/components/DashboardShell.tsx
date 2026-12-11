@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import {
   Wallet,
+  Receipt,
   ShieldCheck,
   Building2,
   UserCog,
@@ -31,6 +33,12 @@ const NAV_ITEMS: {
     label: "User Wallet",
     allowedRoles: ["USER"],
     icon: Wallet,
+  },
+  {
+    href: "/dashboard/user/split-bill",
+    label: "Split Bill",
+    allowedRoles: ["USER"],
+    icon: Receipt,
   },
   {
     href: "/dashboard/partner",
@@ -66,6 +74,16 @@ export function DashboardShell({
   children,
 }: DashboardShellProps) {
   const [sessionRole, setSessionRole] = useState<UserRole>(role);
+  const pathname = usePathname();
+  const navItems = NAV_ITEMS.filter((item) =>
+    item.allowedRoles.includes(sessionRole)
+  );
+  const activeNavHref = navItems
+    .filter(
+      (item) =>
+        pathname === item.href || pathname.startsWith(`${item.href}/`)
+    )
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
 
   useEffect(() => {
     const apiBase = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
@@ -94,9 +112,9 @@ export function DashboardShell({
             Workspace Role
           </p>
           <nav className="space-y-1">
-            {NAV_ITEMS.filter((item) => item.allowedRoles.includes(sessionRole)).map((item) => {
+            {navItems.map((item) => {
               const Icon = item.icon;
-              const active = item.allowedRoles[0] === role;
+              const active = item.href === activeNavHref;
               return (
                 <Link
                   key={item.href}

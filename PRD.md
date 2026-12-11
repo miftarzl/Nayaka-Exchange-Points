@@ -74,6 +74,13 @@ Platform ini mendukung dua jalur integrasi partner:
 - **Monitoring Voucher, Transaksi & Withdraw:** Pencarian berdasarkan kode voucher, `partner_tx_id`, atau user; fitur *revoke* voucher jika terjadi fraud; verifikasi & approval pencairan dana.
 - **Rekonsiliasi & Deposit Partner:** Memantau total nilai voucher/transfer per partner untuk penagihan (*settlement*).
 
+### 5.4. Split Bill Antar User
+- Pembuat tagihan dapat memindai foto struk melalui PaddleOCR multilingual yang dijalankan pada server aplikasi, atau memasukkan item, pajak, dan service secara manual. Foto tidak dikirim ke vendor OCR, diproses sementara oleh layanan milik aplikasi, dan hasil OCR harus dapat dikoreksi sebelum request dikirim.
+- Setiap item dapat dibagikan kepada user yang mengonsumsinya. Pajak dan service dialokasikan proporsional terhadap subtotal item masing-masing user, dengan pembulatan yang menjaga total tetap sama dengan tagihan.
+- Teman ditambahkan melalui email akun. Sistem memverifikasi akun USER aktif dan menampilkan nama akun sebelum teman dimasukkan ke tagihan.
+- Teman menerima request di dashboard dan dapat menyetujui atau menolak. Persetujuan mendebit bagian tagihan dari wallet teman dan mengkreditkannya ke wallet pembayar secara atomik; jika saldo tidak cukup, tidak ada transfer dan request tetap menunggu.
+- Setiap debit dan kredit split bill dicatat sebagai transaksi ledger. Pengiriman request menggunakan idempotency key agar pengulangan request tidak membuat tagihan ganda.
+
 ---
 
 ## 6. Kebutuhan Non-Fungsional & Keamanan (Wajib untuk Fintech/Wallet)
@@ -101,7 +108,9 @@ Platform ini mendukung dua jalur integrasi partner:
 - `wallets`: `id`, `user_id` (unique), `balance` (BIGINT / DECIMAL, simpan dalam satuan terkecil/rupiah bulat), `updated_at`
 - `partners`: `id`, `name`, `api_key`, `api_secret_hash`, `point_rate`, `status`, `created_at`
 - `vouchers`: `id`, `partner_id`, `code` (unique), `partner_tx_id`, `amount`, `status` (`ACTIVE`/`CLAIMED`/`EXPIRED`/`REVOKED`), `expires_at`, `claimed_by`, `claimed_at`
-- `wallet_transactions`: `id`, `wallet_id`, `partner_id`, `type` (`VOUCHER_CLAIM`/`DIRECT_TRANSFER`/`WITHDRAWAL`), `amount`, `balance_before`, `balance_after`, `reference_id`, `idempotency_key` (unique per partner), `created_at`
+- `split_bills`: `id`, `payer_user_id`, `idempotency_key`, `items`, `subtotal`, `tax_amount`, `service_amount`, `total_amount`, `status`, `created_at`
+- `split_bill_members`: `id`, `bill_id`, `user_id`, `amount`, `status` (`PENDING`/`PAID`/`DECLINED`), `created_at`, `responded_at`
+- `wallet_transactions`: `id`, `wallet_id`, `partner_id`, `type` (`VOUCHER_CLAIM`/`DIRECT_TRANSFER`/`WITHDRAWAL`/`SPLIT_BILL_TRANSFER`), `amount`, `balance_before`, `balance_after`, `reference_id`, `idempotency_key` (unique per partner), `created_at`
 
 ---
 

@@ -6,7 +6,9 @@ import {
   boolean,
   timestamp,
   numeric,
+  jsonb,
   pgEnum,
+  index,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 
@@ -34,6 +36,7 @@ export const txTypeEnum = pgEnum("tx_type", [
   "DIRECT_TRANSFER",
   "WITHDRAWAL_HOLD",
   "WITHDRAWAL_REFUND",
+  "SPLIT_BILL_TRANSFER",
 ]);
 
 export const withdrawalStatusEnum = pgEnum("withdrawal_status", [
@@ -43,6 +46,23 @@ export const withdrawalStatusEnum = pgEnum("withdrawal_status", [
   "FAILED",
   "REJECTED",
 ]);
+
+export const splitBillStatusEnum = pgEnum("split_bill_status", [
+  "OPEN",
+  "SETTLED",
+]);
+
+export const splitBillMemberStatusEnum = pgEnum("split_bill_member_status", [
+  "PENDING",
+  "PAID",
+  "DECLINED",
+]);
+
+export interface SplitBillLineItem {
+  name: string;
+  amount: number;
+  consumerIds: string[];
+}
 
 export const users = pgTable("users", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -131,6 +151,52 @@ export const walletTransactions = pgTable(
       table.partnerId,
       table.idempotencyKey
     ),
+  ]
+);
+
+export const splitBills = pgTable("split_bills", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  payerUserId: uuid("payer_user_id")
+    .notNull()
+    .references(() => users.id),
+  title: text("title").notNull(),
+  items: jsonb("items").$type<SplitBillLineItem[]>().notNull(),
+  subtotal: bigint("subtotal", { mode: "number" }).notNull(),
+  taxAmount: bigint("tax_amount", { mode: "number" }).default(0).notNull(),
+  serviceAmount: bigint("service_amount", { mode: "number" }).default(0).notNull(),
+  totalAmount: bigint("total_amount", { mode: "number" }).notNull(),
+  status: splitBillStatusEnum("status").default("OPEN").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  uniqueIndex("split_bill_payer_idempotency_idx").on(
+    table.payerUserId,
+    table.idempotencyKey
+  ),
+]);
+
+export const splitBillMembers = pgTable(
+  "split_bill_members",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    billId: uuid("bill_id")
+      .notNull()
+      .references(() => splitBills.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
+    amount: bigint("amount", { mode: "number" }).notNull(),
+    status: splitBillMemberStatusEnum("status").default("PENDING").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    respondedAt: timestamp("responded_at"),
+  },
+  (table) => [
+    uniqueIndex("split_bill_member_bill_user_idx").on(
+      table.billId,
+      table.userId
+    ),
+    index("split_bill_member_user_status_idx").on(table.userId, table.status),
   ]
 );
 

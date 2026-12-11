@@ -7,6 +7,7 @@
   "/dashboard/partner/page": "app/dashboard/partner/page.js",
   "/dashboard/superadmin/page": "app/dashboard/superadmin/page.js",
   "/dashboard/user/page": "app/dashboard/user/page.js",
+  "/dashboard/user/split-bill/page": "app/dashboard/user/split-bill/page.js",
   "/dashboard/user/withdraw/page": "app/dashboard/user/withdraw/page.js",
   "/icon.png/route": "app/icon.png/route.js",
   "/login/page": "app/login/page.js",

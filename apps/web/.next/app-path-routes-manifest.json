@@ -7,6 +7,7 @@
   "/dashboard/partner/page": "/dashboard/partner",
   "/dashboard/superadmin/page": "/dashboard/superadmin",
   "/dashboard/user/page": "/dashboard/user",
+  "/dashboard/user/split-bill/page": "/dashboard/user/split-bill",
   "/dashboard/user/withdraw/page": "/dashboard/user/withdraw",
   "/icon.png/route": "/icon.png",
   "/login/page": "/login",

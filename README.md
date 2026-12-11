@@ -20,6 +20,25 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Split-bill receipt OCR
+
+Receipt scanning uses the PaddleOCR PP-OCRv6 multilingual model on a private service alongside the API. Receipt images are sent only to the application's API/OCR service and are removed after processing; the model weights are downloaded on the first OCR-service start.
+
+Install Python 3.9 or later and prepare the OCR environment from the repository root:
+
+```powershell
+python -m venv .\apps\api\.venv-ocr
+.\apps\api\.venv-ocr\Scripts\python.exe -m pip install -r .\apps\api\ocr\requirements.txt
+```
+
+Set `PADDLE_OCR_URL` and a long random `PADDLE_OCR_API_KEY` in `apps\api\.env` (the same key is used by both services). Start the OCR service in a separate terminal:
+
+```powershell
+.\apps\api\.venv-ocr\Scripts\python.exe -m uvicorn server:app --app-dir .\apps\api\ocr --env-file .\apps\api\.env --host 127.0.0.1 --port 8001
+```
+
+Then start the API and web app as usual. On first startup, PaddleOCR downloads its multilingual model weights; this may take a few minutes.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
