@@ -5,7 +5,7 @@ export default function UserLoginPage() {
     <LoginForm
       portal="USER"
       badge="USER"
-      title="Masuk ke Nayaka Wallet"
+      title="Masuk ke TUKERIN"
       subtitle="Akses khusus pengguna untuk klaim voucher & pencairan dana."
     />
   );

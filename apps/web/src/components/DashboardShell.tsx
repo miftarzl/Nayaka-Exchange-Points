@@ -82,15 +82,15 @@ export function DashboardShell({
         <div>
           <Link href="/" className="flex items-center gap-3 mb-8 group">
             <Image
-              src="/logo.png"
-              alt="Nayaka Exchange Logo"
+              src="/tukerin-icon.png"
+              alt="Ikon TUKERIN"
               width={36}
               height={36}
               className="h-9 w-9 rounded-lg object-contain"
             />
             <div>
               <p className="font-semibold text-sm tracking-tight text-[#141413]">
-                Nayaka Exchange
+                TUKERIN
               </p>
               <p className="text-[11px] text-[#6B6A65]">Loyalty &amp; Wallet Hub</p>
             </div>

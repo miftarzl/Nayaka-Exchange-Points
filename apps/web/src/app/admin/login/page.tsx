@@ -6,7 +6,7 @@ export default function AdminLoginPage() {
       portal="ADMIN"
       badge="ADMIN / SUPERADMIN"
       title="Internal Admin Login"
-      subtitle="Akses khusus Admin & Superadmin Nayaka Exchange."
+      subtitle="Akses khusus Admin & Superadmin TUKERIN."
     />
   );
 }

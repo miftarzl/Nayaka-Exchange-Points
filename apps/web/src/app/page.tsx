@@ -25,14 +25,11 @@ export default function LandingPage() {
           <Link href="/" className="flex items-center gap-2.5">
             <Image
               src="/logo.png"
-              alt="Nayaka Exchange Logo"
-              width={32}
-              height={32}
-              className="h-8 w-8 rounded-lg object-contain"
+              alt="TUKERIN"
+              width={130}
+              height={30}
+              className="h-8 w-[130px] object-contain object-left"
             />
-            <span className="font-semibold text-sm tracking-tight">
-              Nayaka Exchange
-            </span>
           </Link>
 
           <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-[#575651]">
@@ -98,7 +95,7 @@ export default function LandingPage() {
             <div className="rounded-2xl border border-[#E4E2DC] bg-white p-2 shadow-sm">
               <Image
                 src="/landing-hero.png"
-                alt="Nayaka Exchange Point Illustration"
+                alt="Ilustrasi penukaran poin dan rewards"
                 width={640}
                 height={480}
                 priority
@@ -131,7 +128,7 @@ export default function LandingPage() {
       <section id="cara-kerja" className="border-t border-[#E4E2DC] bg-white py-16">
         <div className="max-w-6xl mx-auto px-6">
           <h2 className="text-2xl font-semibold tracking-tight">
-            Cara Kerja Nayaka Exchange
+            Cara Kerja TUKERIN
           </h2>
           <p className="text-sm text-[#6B6A65] mt-1">
             Tiga langkah mudah mengubah poin menjadi saldo tunai.

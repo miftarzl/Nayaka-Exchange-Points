@@ -54,14 +54,11 @@ export function LoginForm({ portal, title, subtitle, badge }: LoginFormProps) {
           <Link href="/" className="flex items-center gap-2.5">
             <Image
               src="/logo.png"
-              alt="Nayaka Exchange Logo"
-              width={32}
-              height={32}
-              className="h-8 w-8 rounded-lg object-contain"
+              alt="TUKERIN"
+              width={130}
+              height={30}
+              className="h-8 w-[130px] object-contain object-left"
             />
-            <span className="font-semibold text-sm tracking-tight">
-              Nayaka Exchange
-            </span>
           </Link>
           <span className="text-[10px] font-semibold tracking-wide px-2 py-0.5 rounded-md bg-[#FAF9F6] border border-[#E4E2DC] text-[#575651]">
             {badge}

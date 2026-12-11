@@ -77,14 +77,11 @@ export default function RegisterPage() {
         <Link href="/" className="flex items-center gap-2.5 mb-6">
           <Image
             src="/logo.png"
-            alt="Nayaka Exchange Logo"
-            width={32}
-            height={32}
-            className="h-8 w-8 rounded-lg object-contain"
+            alt="TUKERIN"
+            width={130}
+            height={30}
+            className="h-8 w-[130px] object-contain object-left"
           />
-          <span className="font-semibold text-sm tracking-tight">
-            Nayaka Exchange
-          </span>
         </Link>
 
         <h1 className="text-xl font-semibold tracking-tight">Daftar Akun Baru</h1>
