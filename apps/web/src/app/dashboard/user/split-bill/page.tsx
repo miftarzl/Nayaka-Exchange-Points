@@ -28,6 +28,8 @@ interface DraftItem {
   name: string;
   amount: number | "";
   consumerIds: string[];
+  unitNumber?: number;
+  unitCount?: number;
 }
 
 interface SharePreview {
@@ -373,17 +375,25 @@ export default function SplitBillPage() {
       setFormError("Verifikasi dan tambahkan minimal satu teman.");
       return null;
     }
-    if (
-      items.length === 0 ||
-      items.some(
-        (item) =>
-          !item.name.trim() ||
-          !Number.isSafeInteger(Number(item.amount)) ||
-          Number(item.amount) <= 0 ||
-          item.consumerIds.length === 0
-      )
-    ) {
-      setFormError("Lengkapi nama, nominal, dan peserta untuk setiap item.");
+    if (items.length === 0) {
+      setFormError("Tambahkan minimal satu item tagihan.");
+      return null;
+    }
+    const incompleteItem = items.find(
+      (item) =>
+        !item.name.trim() ||
+        !Number.isSafeInteger(Number(item.amount)) ||
+        Number(item.amount) <= 0
+    );
+    if (incompleteItem) {
+      setFormError("Lengkapi nama dan nominal untuk setiap item.");
+      return null;
+    }
+    const unassignedItem = items.find((item) => item.consumerIds.length === 0);
+    if (unassignedItem) {
+      setFormError(
+        `Pilih minimal satu peserta untuk item "${unassignedItem.name.trim()}".`
+      );
       return null;
     }
     if (
@@ -608,6 +618,12 @@ export default function SplitBillPage() {
             <div className="space-y-4">
               {items.map((item) => (
                 <div key={item.id} className="rounded-lg bg-[#FAF9F6] p-3">
+                  {item.unitCount && item.unitCount > 1 && (
+                    <p className="mb-2 text-[11px] font-medium text-[#6B6A65]">
+                      Unit {item.unitNumber} dari {item.unitCount} — pilih siapa
+                      yang mendapat unit ini.
+                    </p>
+                  )}
                   <div className="grid grid-cols-[1fr_130px_auto] gap-2">
                     <input
                       value={item.name}

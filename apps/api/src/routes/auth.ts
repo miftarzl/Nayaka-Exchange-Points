@@ -99,22 +99,29 @@ authRoutes.post("/logout", async (c) => {
 // shortcut: in-memory OTP store (TTL 5 menit); di produksi gunakan Redis
 const registerOtpStore = new Map<string, { otp: string; expiresAt: number }>();
 
+const registerDetailsSchema = z.object({
+  full_name: z.string().trim().min(2).max(100),
+  email: z.string().trim().email().max(254),
+  phone: z.string().trim().min(8).max(20),
+  password: z.string().min(8),
+});
+
 authRoutes.post("/register/request-otp", async (c) => {
   const body = await c.req.json().catch(() => null);
-  const emailParsed = z.object({ email: z.string().email() }).safeParse(body);
-  if (!emailParsed.success) {
-    return c.json({ error: "Email tidak valid" }, 400);
+  const parsed = registerDetailsSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: "Lengkapi data pendaftaran dengan benar" }, 400);
   }
 
-  const normalizedEmail = emailParsed.data.email.toLowerCase();
+  const normalizedEmail = parsed.data.email.toLowerCase();
   const existing = await db
     .select({ id: users.id })
     .from(users)
-    .where(eq(users.email, normalizedEmail))
+    .where(or(eq(users.email, normalizedEmail), eq(users.phone, parsed.data.phone)))
     .limit(1);
 
   if (existing.length > 0) {
-    return c.json({ error: "Email sudah terdaftar" }, 409);
+    return c.json({ error: "Email atau nomor HP sudah terdaftar" }, 409);
   }
 
   const otp = String(crypto.randomInt(100000, 999999));
@@ -127,11 +134,7 @@ authRoutes.post("/register/request-otp", async (c) => {
   return c.json({ message: "Kode OTP dikirim ke email (berlaku 5 menit)" });
 });
 
-const registerSchema = z.object({
-  full_name: z.string().min(2).max(100),
-  email: z.string().email(),
-  phone: z.string().min(8).max(20),
-  password: z.string().min(8),
+const registerSchema = registerDetailsSchema.extend({
   otp: z.string().length(6),
 });
 

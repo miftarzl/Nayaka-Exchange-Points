@@ -26,7 +26,12 @@ export default function RegisterPage() {
       const res = await fetch(`${API_BASE}/api/auth/register/request-otp`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({
+          full_name: fullName,
+          email,
+          phone,
+          password,
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
