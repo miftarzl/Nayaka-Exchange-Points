@@ -80,20 +80,14 @@ export function DashboardShell({
     <div className="min-h-screen bg-[#F6F5F1] text-[#141413] flex flex-col md:flex-row antialiased">
       <aside className="w-full md:w-64 border-b md:border-b-0 md:border-r border-[#E4E2DC] bg-white p-5 flex flex-col justify-between">
         <div>
-          <Link href="/" className="flex items-center gap-3 mb-8 group">
+          <Link href="/" className="flex items-center mb-8 group">
             <Image
-              src="/tukerin-icon.png"
-              alt="Ikon TUKERIN"
-              width={36}
+              src="/tukerin-logo.png"
+              alt="Logo TUKERIN"
+              width={180}
               height={36}
-              className="h-9 w-9 rounded-lg object-contain"
+              className="h-9 w-[180px] object-contain object-left"
             />
-            <div>
-              <p className="font-semibold text-sm tracking-tight text-[#141413]">
-                TUKERIN
-              </p>
-              <p className="text-[11px] text-[#6B6A65]">Loyalty &amp; Wallet Hub</p>
-            </div>
           </Link>
 
           <p className="text-[11px] font-medium uppercase tracking-wider text-[#8C8A82] mb-2.5 px-2">

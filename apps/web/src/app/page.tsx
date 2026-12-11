@@ -24,8 +24,8 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
             <Image
-              src="/logo.png"
-              alt="TUKERIN"
+              src="/tukerin-logo.png"
+              alt="Logo TUKERIN"
               width={130}
               height={30}
               className="h-8 w-[130px] object-contain object-left"

@@ -76,8 +76,8 @@ export default function RegisterPage() {
       <div className="w-full max-w-sm rounded-xl border border-[#E4E2DC] bg-white p-7">
         <Link href="/" className="flex items-center gap-2.5 mb-6">
           <Image
-            src="/logo.png"
-            alt="TUKERIN"
+            src="/tukerin-logo.png"
+            alt="Logo TUKERIN"
             width={130}
             height={30}
             className="h-8 w-[130px] object-contain object-left"

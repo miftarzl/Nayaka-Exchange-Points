@@ -53,8 +53,8 @@ export function LoginForm({ portal, title, subtitle, badge }: LoginFormProps) {
         <div className="flex items-center justify-between mb-6">
           <Link href="/" className="flex items-center gap-2.5">
             <Image
-              src="/logo.png"
-              alt="TUKERIN"
+              src="/tukerin-logo.png"
+              alt="Logo TUKERIN"
               width={130}
               height={30}
               className="h-8 w-[130px] object-contain object-left"
