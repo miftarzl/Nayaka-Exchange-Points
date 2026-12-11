@@ -5,7 +5,8 @@ import { parseReceiptText } from "../apps/web/src/lib/receipt-ocr";
 const split = calculateSplitBillShares({
   participantIds: ["payer", "friend-a", "friend-b"],
   items: [
-    { name: "Shared meal", amount: 101, consumerIds: ["payer", "friend-a"] },
+    { name: "Shared meal", amount: 50, consumerIds: ["payer"] },
+    { name: "Shared meal", amount: 51, consumerIds: ["friend-a"] },
     { name: "Drink", amount: 50, consumerIds: ["friend-b"] },
   ],
   taxAmount: 15,
@@ -15,7 +16,7 @@ const split = calculateSplitBillShares({
 assert.equal(split.totalAmount, 171);
 assert.deepEqual(
   split.shares.map((share) => share.totalAmount),
-  [58, 57, 56]
+  [56, 58, 57]
 );
 assert.equal(
   split.shares.reduce((sum, share) => sum + share.totalAmount, 0),
@@ -25,6 +26,14 @@ assert.throws(() =>
   calculateSplitBillShares({
     participantIds: ["payer"],
     items: [{ name: "Invalid", amount: 100, consumerIds: ["payer", "payer"] }],
+    taxAmount: 0,
+    serviceAmount: 0,
+  })
+);
+assert.throws(() =>
+  calculateSplitBillShares({
+    participantIds: ["payer", "friend"],
+    items: [{ name: "Invalid", amount: 100, consumerIds: ["payer", "friend"] }],
     taxAmount: 0,
     serviceAmount: 0,
   })

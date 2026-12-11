@@ -88,11 +88,11 @@ export function calculateSplitBillShares(params: {
 
     const consumers = new Set(item.consumerIds);
     if (
-      consumers.size === 0 ||
+      consumers.size !== 1 ||
       consumers.size !== item.consumerIds.length ||
       [...consumers].some((id) => !itemSubtotals.has(id))
     ) {
-      throw new Error("Peserta item tidak valid");
+      throw new Error("Setiap item harus memiliki tepat satu peserta yang valid");
     }
 
     const orderedConsumers = participantOrder.filter((id) => consumers.has(id));

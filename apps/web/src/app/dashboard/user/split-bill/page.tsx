@@ -275,11 +275,8 @@ export default function SplitBillPage() {
     invalidatePreview();
   }
 
-  function toggleConsumer(item: DraftItem, userId: string) {
-    const consumerIds = item.consumerIds.includes(userId)
-      ? item.consumerIds.filter((id) => id !== userId)
-      : [...item.consumerIds, userId];
-    updateItem(item.id, { consumerIds });
+  function assignConsumer(item: DraftItem, userId: string) {
+    updateItem(item.id, { consumerIds: [userId] });
   }
 
   async function handleReceiptPhoto(event: React.ChangeEvent<HTMLInputElement>) {
@@ -665,7 +662,7 @@ export default function SplitBillPage() {
                     </button>
                   </div>
                   <p className="mb-1.5 mt-3 text-[11px] font-medium text-[#6B6A65]">
-                    Siapa yang ikut item ini?
+                    Pilih satu orang untuk item ini:
                   </p>
                   <div className="flex flex-wrap gap-x-4 gap-y-2">
                     {participants.map((person) => (
@@ -674,10 +671,11 @@ export default function SplitBillPage() {
                         className="inline-flex items-center gap-1.5 text-xs text-[#575651]"
                       >
                         <input
-                          type="checkbox"
-                          checked={item.consumerIds.includes(person.id)}
+                          type="radio"
+                          name={`item-consumer-${item.id}`}
+                          checked={item.consumerIds[0] === person.id}
                           disabled={formBusy}
-                          onChange={() => toggleConsumer(item, person.id)}
+                          onChange={() => assignConsumer(item, person.id)}
                           className="accent-emerald-700"
                         />
                         {person.id === dashboard?.user.id

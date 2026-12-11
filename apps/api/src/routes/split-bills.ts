@@ -113,7 +113,7 @@ const billPayloadSchema = z.object({
       z.object({
         name: z.string().trim().min(1).max(100),
         amount: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
-        consumerIds: z.array(z.string().uuid()).min(1).max(21),
+        consumerIds: z.array(z.string().uuid()).length(1),
       })
     )
     .min(1)
