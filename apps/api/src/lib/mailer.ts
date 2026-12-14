@@ -210,10 +210,42 @@ export async function sendResetPasswordOtpEmail(to: string, otp: string): Promis
     return;
   }
 
+  const safeOtp = escapeHtml(otp);
+
   await transporter.sendMail({
-    from: `"Nayaka Exchange" <${process.env.MAIL_USER}>`,
+    from: `"TUKERIN" <${process.env.MAIL_USER}>`,
     to,
-    subject: `Kode OTP Reset Password Nayaka Exchange: ${otp}`,
-    text: `Halo,\n\nBerikut kode OTP untuk reset password akun Nayaka Exchange Anda:\n\n${otp}\n\nKode ini hanya berlaku selama 5 menit. Jangan bagikan kepada siapa pun.\n\nTerima kasih,\nNayaka Exchange`,
+    subject: "Reset Password TUKERIN - Kode OTP",
+    text: `Halo,\n\nKami menerima permintaan untuk mengatur ulang password akun TUKERIN Anda.\n\nKode OTP Anda: ${otp}\n\nKode ini hanya berlaku selama 5 menit. Jika Anda tidak meminta reset password, abaikan email ini. Jangan bagikan kode ini kepada siapa pun.\n\nTerima kasih,\nTUKERIN`,
+    html: emailShell(`
+      <tr>
+        <td style="overflow:hidden; border:1px solid #FED7AA; border-radius:18px; background:#FFFFFF;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+            <tr>
+              <td style="padding:24px 28px; background:${brandColor};">
+                <div style="font-size:24px; line-height:30px; font-weight:800; letter-spacing:1px; color:#FFFFFF;">TUKERIN</div>
+                <div style="margin-top:4px; font-size:12px; line-height:18px; color:#FFF7ED;">Keamanan akun Anda</div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:28px;">
+                <p style="margin:0 0 8px; font-size:20px; line-height:28px; font-weight:700; color:#292524;">Atur ulang password</p>
+                <p style="margin:0 0 22px; font-size:14px; line-height:22px; color:#57534E;">Gunakan kode verifikasi berikut untuk melanjutkan pengaturan ulang password akun TUKERIN Anda.</p>
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                  <tr>
+                    <td align="center" style="padding:20px 12px; border:2px dashed #FDBA74; border-radius:14px; background:#FFF7ED;">
+                      <div style="font-size:11px; line-height:16px; font-weight:700; letter-spacing:1.2px; color:#9A3412;">KODE OTP</div>
+                      <div style="margin-top:8px; font-size:32px; line-height:40px; font-weight:800; letter-spacing:8px; color:#1C1917;">${safeOtp}</div>
+                    </td>
+                  </tr>
+                </table>
+                <p style="margin:22px 0 0; padding:14px 16px; border-radius:10px; background:#FFF7ED; font-size:13px; line-height:20px; color:#9A3412;"><strong>Berlaku selama 5 menit.</strong> Jangan bagikan kode ini kepada siapa pun.</p>
+                <p style="margin:16px 0 0; font-size:12px; line-height:18px; color:#78716C;">Jika Anda tidak meminta reset password, abaikan email ini. Password Anda tidak akan berubah.</p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    `),
   });
 }
