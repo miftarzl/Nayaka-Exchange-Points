@@ -8,6 +8,8 @@
     "dev:web": "npm run dev --workspace=apps/web",
     "dev:api": "npm run dev --workspace=apps/api",
     "build:web": "npm run build --workspace=apps/web",
-    "build:api": "npm run build --workspace=apps/api"
+    "build:api": "npm run build --workspace=apps/api",
+    "start:web": "npm run start --workspace=apps/web -- -p 3019 -H 0.0.0.0",
+    "start:api": "npm run start --workspace=apps/api"
   }
 }

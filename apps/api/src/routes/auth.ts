@@ -63,10 +63,15 @@ authRoutes.post("/login", async (c) => {
     c.req.header("user-agent") ?? null
   );
 
+  const isSecureCookie =
+    process.env.COOKIE_SECURE !== undefined
+      ? process.env.COOKIE_SECURE === "true"
+      : process.env.NODE_ENV === "production";
+
   setCookie(c, SESSION_COOKIE, rawToken, {
     httpOnly: true,
     sameSite: "Lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: isSecureCookie,
     path: "/",
     expires: expiresAt,
   });
@@ -191,10 +196,15 @@ authRoutes.post("/register", async (c) => {
     c.req.header("user-agent") ?? null
   );
 
+  const isSecureCookie =
+    process.env.COOKIE_SECURE !== undefined
+      ? process.env.COOKIE_SECURE === "true"
+      : process.env.NODE_ENV === "production";
+
   setCookie(c, SESSION_COOKIE, rawToken, {
     httpOnly: true,
     sameSite: "Lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: isSecureCookie,
     path: "/",
     expires: expiresAt,
   });
