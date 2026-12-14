@@ -5,8 +5,8 @@ import {
   verifyHmacSignature,
   calculateWithdrawalBreakdown,
   isAccountNameMatched,
-} from "../src/lib/security";
-import { hasPermission } from "../src/lib/rbac";
+} from "../apps/api/src/lib/security";
+import { hasPermission } from "../apps/api/src/lib/rbac";
 
 // 1. Voucher code format
 const code = generateVoucherCode("NYK");
@@ -22,6 +22,14 @@ const sig = crypto
   .digest("hex");
 assert.equal(verifyHmacSignature({ secret, timestamp: ts, rawBody: body, signature: sig }), true);
 assert.equal(verifyHmacSignature({ secret, timestamp: ts, rawBody: body, signature: "bad" }), false);
+const emptyBodySig = crypto
+  .createHmac("sha256", secret)
+  .update(`${ts}.`)
+  .digest("hex");
+assert.equal(
+  verifyHmacSignature({ secret, timestamp: ts, rawBody: "", signature: emptyBodySig }),
+  true
+);
 
 // 3. Withdrawal fee breakdown (min 50k, 5% service fee, 2500 BI-FAST)
 assert.throws(() => calculateWithdrawalBreakdown(49_999));

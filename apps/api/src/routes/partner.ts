@@ -10,6 +10,36 @@ import { sendVoucherEmail } from "@/lib/mailer";
 
 export const partnerRoutes = new Hono();
 
+partnerRoutes.on("HEAD", ["/vouchers", "/transfers"], async (c) => {
+  const apiKey = c.req.header("x-api-key");
+  const signature = c.req.header("x-signature");
+  const timestamp = c.req.header("x-timestamp");
+
+  if (!apiKey || !signature || !timestamp) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+
+  const [partner] = await db
+    .select()
+    .from(partners)
+    .where(and(eq(partners.apiKey, apiKey), eq(partners.status, "ACTIVE")))
+    .limit(1);
+
+  if (
+    !partner ||
+    !verifyHmacSignature({
+      secret: partner.apiSecretHash,
+      timestamp,
+      rawBody: "",
+      signature,
+    })
+  ) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+
+  return c.body(null, 204);
+});
+
 const updateRateSchema = z.object({
   point_rate: z.number().positive().max(1_000_000),
 });

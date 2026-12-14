@@ -94,6 +94,17 @@ Aplikasi sekarang bisa diakses di:
 - `http://110.232.92.134:3019`
 - `http://dev.nayakacloud.com:3019`
 
+## Integrasi Partner Ticketing
+
+Ticketing mengharuskan URL partner menggunakan HTTPS karena API key dan HMAC signature dikirim pada request. Pasang TLS pada domain terlebih dahulu, lalu gunakan endpoint:
+
+```text
+https://<domain>/api/v1/partner/vouchers
+https://<domain>/api/v1/partner/transfers
+```
+
+Kedua endpoint mendukung tes koneksi bertanda tangan melalui `HEAD`; respons HTTP 204 berarti API key dan HMAC Secret valid. Jangan gunakan URL HTTP publik untuk integrasi ini.
+
 ---
 
 ## 5. Catatan Jika Menggunakan Nginx di Host VPS (Opsional)
