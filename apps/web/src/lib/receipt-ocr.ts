@@ -90,7 +90,7 @@ function parseItemQuantity(normalizedLine: string): number | null {
 function isReceiptMetadata(normalizedLine: string): boolean {
   const line = trimLeadingPunctuation(normalizedLine);
   return (
-    /^(?:j[il1]l?(?:\.|\b)|jalan\b|alamat\b|tel(?:p|\b)|tlp(?:\.|\b)|telepon\b|telephone\b|phone\b|fax\b|faks\b|hp\b|no(?:\.|\b)|nomor\b|invoice\b|faktur\b|nota\b|struk\b|receipt\b|kasir\b|cashier\b|print\b|tanggal\b|date\b|waktu\b|time\b|customer\b|pelanggan\b|member\b|npwp\b|sales\b|pel(?:\.|\b)|meja\b|table\b|dine(?:\s*[- ]?\s*in)\b|debit\b|payment\b|kartu\b|kembali\b|change\b|cash\b|tunai\b|review\b)/.test(
+    /^(?:j[il1]l?(?:\.|\b)|jalan\b|alamat\b|tel(?:p|\b)|tlp(?:\.|\b)|telepon\b|telephone\b|phone\b|fax\b|faks\b|hp\b|no(?:\.|\b)|nomor\b|invoice\b|faktur\b|nota\b|struk\b|receipt\b|kasir\b|cashier\b|print\b|tanggal\b|date\b|waktu\b|time\b|customer\b|pelanggan\b|member\b|npwp\b|sales\b|pel(?:\.|\b)|meja\b|table\b|dine(?:\s*[- ]?\s*in)\b|pax\b|op\b|pos(?:\s+title)?\b|closed\s+bill\b|pre\s*settlement\b|floor\b|debit\b|payment\b|kartu\b|kembali\b|change\b|cash\b|tunai\b|review\b)/.test(
       line
     ) ||
     /^t\s*[:.]?\s*\(?\d{2,}/.test(line) ||
@@ -298,6 +298,7 @@ function getItemName(line: string, amountIndex?: number): string {
   const label = amountIndex === undefined ? line : line.slice(0, amountIndex);
   return label
     .replace(/^\s*rp\b\s*/i, "")
+    .replace(/\s+\d{1,2}\s*$/u, "")
     .replace(/[^\p{L}\p{N}\s&.'()+/-]/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -324,6 +325,7 @@ export function parseReceiptText(text: string): ParsedReceipt {
   let pendingQuantity: number | null = null;
   let pendingLeadingSummaryAmount: number | null = null;
   let pendingHeaderValue = false;
+  let pendingStandaloneItemAmount: number | null = null;
 
   function flushActiveItem() {
     if (activeItem && activeItem.amounts.length > 0) {
@@ -364,6 +366,36 @@ export function parseReceiptText(text: string): ParsedReceipt {
     }
 
     const nextNormalized = normalizeLabel(lines[lineIndex + 1] ?? "");
+    if (
+      parsedAmount &&
+      isStandaloneAmountLine(line) &&
+      pendingSummary !== null &&
+      /\b(?:grand\s+total|total)\b/.test(nextNormalized) &&
+      (pendingSummary !== "tax" ||
+        (subtotalAmount !== null && parsedAmount.amount > subtotalAmount))
+    ) {
+      applySummary("total", parsedAmount.amount);
+      pendingSummary = null;
+      pendingLeadingSummaryAmount = null;
+      continue;
+    }
+
+    if (
+      parsedAmount &&
+      isStandaloneAmountLine(line) &&
+      pendingSummary === null &&
+      !pendingSubtotal &&
+      !pendingDiscount &&
+      !pendingRounding &&
+      !pendingHeaderValue &&
+      activeItem === null &&
+      pendingStandaloneItemAmount === null &&
+      !isReceiptSummaryLabel(nextNormalized)
+    ) {
+      pendingStandaloneItemAmount = parsedAmount.amount;
+      continue;
+    }
+
     if (
       parsedAmount &&
       isStandaloneAmountLine(line) &&
@@ -560,6 +592,14 @@ export function parseReceiptText(text: string): ParsedReceipt {
       itemName.length >= 2 &&
       /\p{L}/u.test(itemName)
     ) {
+      if (pendingStandaloneItemAmount !== null) {
+        items.push({
+          name: "Item dari struk (ubah nama)",
+          amount: pendingStandaloneItemAmount,
+        });
+        warnings.push("Ada nominal struk tanpa nama item; tambahkan nama item.");
+        pendingStandaloneItemAmount = null;
+      }
       flushActiveItem();
       activeItem = {
         name: itemName,
@@ -572,6 +612,14 @@ export function parseReceiptText(text: string): ParsedReceipt {
       continue;
     }
     if (itemAmount && itemName.length >= 2 && /\p{L}/u.test(itemName)) {
+      if (pendingStandaloneItemAmount !== null) {
+        items.push({
+          name: "Item dari struk (ubah nama)",
+          amount: pendingStandaloneItemAmount,
+        });
+        warnings.push("Ada nominal struk tanpa nama item; tambahkan nama item.");
+        pendingStandaloneItemAmount = null;
+      }
       flushActiveItem();
       activeItem = {
         name: itemName,

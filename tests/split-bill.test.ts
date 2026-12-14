@@ -728,4 +728,58 @@ assert.equal(holidaySurchargeReceipt.serviceAmount, 12_500);
 assert.equal(holidaySurchargeReceipt.totalAmount, 98_000);
 assert.deepEqual(holidaySurchargeReceipt.warnings, []);
 
+const scannedBillReceipt = parseReceiptText(
+  [
+    "Contoh Bill",
+    "Menara BCA",
+    "SKYE",
+    "56 F1oor",
+    "Pax:3",
+    "TABLE:S19",
+    "Lintang",
+    "OP:Lintang",
+    "POS Title:ORDER3",
+    "03/08/2015 12:42",
+    "265.000",
+    "Lamb Chops 4",
+    "135.000",
+    "Roasted Chicken",
+    "155.000",
+    "AI Tartufo 3",
+    "45,000",
+    "Lemongrass tea",
+    "50.000",
+    "Orange Jc",
+    "95,000",
+    "Evian Large",
+    "745.000",
+    "SUBTOTAL",
+    "74,500",
+    "Service",
+    "81,950",
+    "PB1",
+    "901,450",
+    "TOTAL",
+    "Closed Bill",
+    "03/08/2015 12:45",
+    "PreSettlement Bill",
+  ].join("\n")
+);
+assert.deepEqual(
+  scannedBillReceipt.items.map((item) => [item.name, item.amount]),
+  [
+    ["Item dari struk (ubah nama)", 265_000],
+    ["Lamb Chops", 135_000],
+    ["Roasted Chicken", 155_000],
+    ["AI Tartufo", 45_000],
+    ["Lemongrass tea", 50_000],
+    ["Orange Jc", 95_000],
+    ["Evian Large", 745_000],
+  ]
+);
+assert.equal(scannedBillReceipt.subtotalAmount, 74_500);
+assert.equal(scannedBillReceipt.serviceAmount, 81_950);
+assert.equal(scannedBillReceipt.taxAmount, 0);
+assert.equal(scannedBillReceipt.totalAmount, 901_450);
+
 console.log("Split bill calculation and receipt parsing assertions passed.");
