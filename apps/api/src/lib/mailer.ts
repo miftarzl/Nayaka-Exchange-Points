@@ -120,3 +120,17 @@ export async function sendRegisterOtpEmail(to: string, otp: string): Promise<voi
     text: `Halo,\n\nBerikut kode OTP pendaftaran akun Nayaka Exchange Anda:\n\n${otp}\n\nKode ini hanya berlaku selama 5 menit. Jangan bagikan kepada siapa pun.\n\nTerima kasih,\nNayaka Exchange`,
   });
 }
+
+export async function sendResetPasswordOtpEmail(to: string, otp: string): Promise<void> {
+  if (!process.env.MAIL_USER || !process.env.MAIL_PASS) {
+    console.log(`[EMAIL-DEV] OTP Reset Password ${otp} (berlaku 5 menit) ke ${to}`);
+    return;
+  }
+
+  await transporter.sendMail({
+    from: `"Nayaka Exchange" <${process.env.MAIL_USER}>`,
+    to,
+    subject: `Kode OTP Reset Password Nayaka Exchange: ${otp}`,
+    text: `Halo,\n\nBerikut kode OTP untuk reset password akun Nayaka Exchange Anda:\n\n${otp}\n\nKode ini hanya berlaku selama 5 menit. Jangan bagikan kepada siapa pun.\n\nTerima kasih,\nNayaka Exchange`,
+  });
+}

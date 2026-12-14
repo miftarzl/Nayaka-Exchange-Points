@@ -13,7 +13,7 @@ import {
   getUserFromSessionToken,
   SESSION_COOKIE,
 } from "@/lib/auth";
-import { sendRegisterOtpEmail } from "@/lib/mailer";
+import { sendRegisterOtpEmail, sendResetPasswordOtpEmail } from "@/lib/mailer";
 
 export const authRoutes = new Hono();
 
@@ -200,4 +200,107 @@ authRoutes.post("/register", async (c) => {
   });
 
   return c.json({ user: created }, 201);
+});
+
+// --- Reset Password Khusus USER (Email -> OTP -> Current PW + New PW + Confirm) ---
+const resetOtpStore = new Map<string, { otp: string; expiresAt: number }>();
+const resetTokenStore = new Map<string, { email: string; expiresAt: number }>();
+
+authRoutes.post("/reset-password/request-otp", async (c) => {
+  const body = await c.req.json().catch(() => null);
+  const parsed = z.object({ email: z.string().email() }).safeParse(body);
+  if (!parsed.success) return c.json({ error: "Email tidak valid" }, 400);
+
+  const normalizedEmail = parsed.data.email.toLowerCase();
+  const [user] = await db
+    .select({ id: users.id, role: users.role, isActive: users.isActive })
+    .from(users)
+    .where(eq(users.email, normalizedEmail))
+    .limit(1);
+
+  if (!user || !user.isActive || user.role !== "USER") {
+    return c.json(
+      { error: "Akun USER dengan email tersebut tidak ditemukan" },
+      404
+    );
+  }
+
+  const otp = String(crypto.randomInt(100000, 999999));
+  resetOtpStore.set(normalizedEmail, {
+    otp,
+    expiresAt: Date.now() + 5 * 60 * 1000,
+  });
+
+  await sendResetPasswordOtpEmail(normalizedEmail, otp);
+  return c.json({ message: "Kode OTP dikirim ke email (berlaku 5 menit)" });
+});
+
+authRoutes.post("/reset-password/verify-otp", async (c) => {
+  const body = await c.req.json().catch(() => null);
+  const parsed = z
+    .object({ email: z.string().email(), otp: z.string().length(6) })
+    .safeParse(body);
+  if (!parsed.success) return c.json({ error: "Email atau OTP tidak valid" }, 400);
+
+  const normalizedEmail = parsed.data.email.toLowerCase();
+  const stored = resetOtpStore.get(normalizedEmail);
+  if (!stored || stored.expiresAt < Date.now() || stored.otp !== parsed.data.otp) {
+    return c.json({ error: "Kode OTP salah atau sudah kedaluwarsa" }, 400);
+  }
+
+  resetOtpStore.delete(normalizedEmail);
+  const resetToken = crypto.randomBytes(24).toString("hex");
+  resetTokenStore.set(resetToken, {
+    email: normalizedEmail,
+    expiresAt: Date.now() + 10 * 60 * 1000,
+  });
+
+  return c.json({ reset_token: resetToken });
+});
+
+const confirmResetSchema = z.object({
+  reset_token: z.string().min(10),
+  current_password: z.string().min(6),
+  new_password: z.string().min(8),
+  confirm_password: z.string().min(8),
+});
+
+authRoutes.post("/reset-password/confirm", async (c) => {
+  const body = await c.req.json().catch(() => null);
+  const parsed = confirmResetSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: "Data ganti password tidak valid (min. 8 karakter)" }, 400);
+  }
+
+  const { reset_token, current_password, new_password, confirm_password } = parsed.data;
+  if (new_password !== confirm_password) {
+    return c.json({ error: "Konfirmasi password baru tidak cocok" }, 400);
+  }
+
+  const tokenData = resetTokenStore.get(reset_token);
+  if (!tokenData || tokenData.expiresAt < Date.now()) {
+    return c.json({ error: "Sesi reset password sudah kedaluwarsa" }, 400);
+  }
+
+  const [user] = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, tokenData.email))
+    .limit(1);
+
+  if (!user || user.role !== "USER") {
+    return c.json({ error: "Akun tidak ditemukan" }, 404);
+  }
+
+  if (!verifyPassword(current_password, user.passwordHash)) {
+    return c.json({ error: "Password saat ini (current password) salah" }, 401);
+  }
+
+  await db
+    .update(users)
+    .set({ passwordHash: hashPassword(new_password) })
+    .where(eq(users.id, user.id));
+
+  resetTokenStore.delete(reset_token);
+  return c.json({ message: "Password berhasil diperbarui" });
 });
