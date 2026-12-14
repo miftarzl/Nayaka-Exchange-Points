@@ -25,8 +25,7 @@ export function LoginForm({ portal, title, subtitle, badge }: LoginFormProps) {
     setError(null);
     setLoading(true);
     try {
-      const apiBase =
-        process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+      const apiBase = process.env.NEXT_PUBLIC_API_URL ?? "";
       const res = await fetch(`${apiBase}/api/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },

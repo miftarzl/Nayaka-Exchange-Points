@@ -10,10 +10,18 @@ import { splitBillRoutes } from "@/routes/split-bills";
 
 const app = new Hono();
 
+const allowedOrigins = (process.env.WEB_ORIGIN ?? "http://localhost:3000")
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean);
+
 app.use(
   "/*",
   cors({
-    origin: process.env.WEB_ORIGIN ?? "http://localhost:3000",
+    origin: (origin) => {
+      if (!origin) return allowedOrigins[0] ?? "*";
+      return allowedOrigins.includes(origin) ? origin : allowedOrigins[0];
+    },
     credentials: true,
   })
 );

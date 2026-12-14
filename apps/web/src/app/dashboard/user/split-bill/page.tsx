@@ -12,7 +12,7 @@ import {
 import { DashboardShell } from "@/components/DashboardShell";
 import { parseReceiptText } from "@/lib/receipt-ocr";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 interface Person {
   id: string;

@@ -6,7 +6,7 @@ import { DashboardShell } from "@/components/DashboardShell";
 import { MIN_WITHDRAWAL_IDR } from "@/lib/security";
 import { Ticket, ArrowDownToLine, CheckCircle2, ArrowRight } from "lucide-react";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 interface WalletTx {
   id: string;

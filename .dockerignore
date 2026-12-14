@@ -1,0 +1,20 @@
+.git
+.gitignore
+node_modules
+**/node_modules
+.next
+**/.next
+.venv-ocr
+__pycache__
+**/__pycache__
+*.log
+*.tsbuildinfo
+.DS_Store
+.env
+.env*.local
+ngrok.exe
+landing page.png
+logo
+tests
+PRD.md
+DEPLOY.md

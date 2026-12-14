@@ -14,7 +14,7 @@ interface AdminItem {
   isActive: boolean;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 export default function SuperadminDashboardPage() {
   const [adminName, setAdminName] = useState("");

@@ -21,7 +21,7 @@ interface PartnerDirectTransfer {
   createdAt: string;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 function formatDatabaseTimestamp(value: string): string {
   return new Date(value).toLocaleString("id-ID", { timeZone: "UTC" });
