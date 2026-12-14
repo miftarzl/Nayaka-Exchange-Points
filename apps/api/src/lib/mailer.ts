@@ -192,27 +192,73 @@ export async function sendWithdrawalInvoiceEmail(params: {
 
 export async function sendRegisterOtpEmail(to: string, otp: string): Promise<void> {
   if (!process.env.MAIL_USER || !process.env.MAIL_PASS) {
-    console.log(`[EMAIL-DEV] OTP Registrasi ${otp} (berlaku 5 menit) ke ${to}`);
-    return;
-  }
+    if (process.env.MAIL_DEV_MODE === "true") {
+      console.log(`[EMAIL-DEV] OTP Registrasi ${otp} (berlaku 5 menit) ke ${to}`);
+      return;
+    }
 
-  await transporter.sendMail({
-    from: `"TUKERIN" <${process.env.MAIL_USER}>`,
-    to,
-    subject: `Kode OTP Pendaftaran TUKERIN: ${otp}`,
-    text: `Halo,\n\nBerikut kode OTP pendaftaran akun TUKERIN Anda:\n\n${otp}\n\nKode ini hanya berlaku selama 5 menit. Jangan bagikan kepada siapa pun.\n\nTerima kasih,\nTUKERIN`,
-  });
-}
-
-export async function sendResetPasswordOtpEmail(to: string, otp: string): Promise<void> {
-  if (!process.env.MAIL_USER || !process.env.MAIL_PASS) {
-    console.log(`[EMAIL-DEV] OTP Reset Password ${otp} (berlaku 5 menit) ke ${to}`);
-    return;
+    throw new Error("MAIL_CONFIG_MISSING");
   }
 
   const safeOtp = escapeHtml(otp);
 
-  await transporter.sendMail({
+  const result = await transporter.sendMail({
+    from: `"TUKERIN" <${process.env.MAIL_USER}>`,
+    to,
+    subject: `Kode OTP Pendaftaran TUKERIN: ${otp}`,
+    text: `Halo,\n\nBerikut kode OTP pendaftaran akun TUKERIN Anda:\n\n${otp}\n\nKode ini hanya berlaku selama 5 menit. Jangan bagikan kepada siapa pun.\n\nTerima kasih,\nTUKERIN`,
+    html: emailShell(`
+      <tr>
+        <td style="overflow:hidden; border:1px solid #FED7AA; border-radius:18px; background:#FFFFFF;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+            <tr>
+              <td style="padding:24px 28px; background:${brandColor};">
+                <div style="font-size:24px; line-height:30px; font-weight:800; letter-spacing:1px; color:#FFFFFF;">TUKERIN</div>
+                <div style="margin-top:4px; font-size:12px; line-height:18px; color:#FFF7ED;">Verifikasi akun baru</div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:28px;">
+                <p style="margin:0 0 8px; font-size:20px; line-height:28px; font-weight:700; color:#292524;">Selesaikan pendaftaran</p>
+                <p style="margin:0 0 22px; font-size:14px; line-height:22px; color:#57534E;">Masukkan kode verifikasi berikut untuk menyelesaikan pendaftaran akun TUKERIN Anda.</p>
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                  <tr>
+                    <td align="center" style="padding:20px 12px; border:2px dashed #FDBA74; border-radius:14px; background:#FFF7ED;">
+                      <div style="font-size:11px; line-height:16px; font-weight:700; letter-spacing:1.2px; color:#9A3412;">KODE OTP</div>
+                      <div style="margin-top:8px; font-size:32px; line-height:40px; font-weight:800; letter-spacing:8px; color:#1C1917;">${safeOtp}</div>
+                    </td>
+                  </tr>
+                </table>
+                <p style="margin:22px 0 0; padding:14px 16px; border-radius:10px; background:#FFF7ED; font-size:13px; line-height:20px; color:#9A3412;"><strong>Berlaku selama 5 menit.</strong> Jangan bagikan kode ini kepada siapa pun.</p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    `),
+  });
+
+  const recipientAccepted = result.accepted.some(
+    (recipient) => recipient.toLowerCase() === to.toLowerCase()
+  );
+  if (!recipientAccepted) {
+    throw new Error("MAIL_RECIPIENT_REJECTED");
+  }
+}
+
+export async function sendResetPasswordOtpEmail(to: string, otp: string): Promise<void> {
+  if (!process.env.MAIL_USER || !process.env.MAIL_PASS) {
+    if (process.env.MAIL_DEV_MODE === "true") {
+      console.log(`[EMAIL-DEV] OTP Reset Password ${otp} (berlaku 5 menit) ke ${to}`);
+      return;
+    }
+
+    throw new Error("MAIL_CONFIG_MISSING");
+  }
+
+  const safeOtp = escapeHtml(otp);
+
+  const result = await transporter.sendMail({
     from: `"TUKERIN" <${process.env.MAIL_USER}>`,
     to,
     subject: "Reset Password TUKERIN - Kode OTP",
@@ -248,4 +294,11 @@ export async function sendResetPasswordOtpEmail(to: string, otp: string): Promis
       </tr>
     `),
   });
+
+  const recipientAccepted = result.accepted.some(
+    (recipient) => recipient.toLowerCase() === to.toLowerCase()
+  );
+  if (!recipientAccepted) {
+    throw new Error("MAIL_RECIPIENT_REJECTED");
+  }
 }

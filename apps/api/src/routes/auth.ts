@@ -125,12 +125,29 @@ authRoutes.post("/register/request-otp", async (c) => {
   }
 
   const otp = String(crypto.randomInt(100000, 999999));
+  try {
+    await sendRegisterOtpEmail(normalizedEmail, otp);
+  } catch (error) {
+    const mailError =
+      error && typeof error === "object"
+        ? (error as { code?: unknown; command?: unknown; responseCode?: unknown })
+        : {};
+    console.error("[MAIL] Gagal mengirim OTP pendaftaran", {
+      reason: error instanceof Error ? error.message : "Unknown email delivery error",
+      code: mailError.code,
+      command: mailError.command,
+      responseCode: mailError.responseCode,
+    });
+    return c.json(
+      { error: "Email OTP gagal dikirim. Silakan coba lagi beberapa saat." },
+      503
+    );
+  }
+
   registerOtpStore.set(normalizedEmail, {
     otp,
-    expiresAt: Date.now() + 5 * 60 * 1000, // Berlaku 5 menit
+    expiresAt: Date.now() + 5 * 60 * 1000,
   });
-
-  await sendRegisterOtpEmail(normalizedEmail, otp);
   return c.json({ message: "Kode OTP dikirim ke email (berlaku 5 menit)" });
 });
 
@@ -226,12 +243,29 @@ authRoutes.post("/reset-password/request-otp", async (c) => {
   }
 
   const otp = String(crypto.randomInt(100000, 999999));
+  try {
+    await sendResetPasswordOtpEmail(normalizedEmail, otp);
+  } catch (error) {
+    const mailError =
+      error && typeof error === "object"
+        ? (error as { code?: unknown; command?: unknown; responseCode?: unknown })
+        : {};
+    console.error("[MAIL] Gagal mengirim OTP reset password", {
+      reason: error instanceof Error ? error.message : "Unknown email delivery error",
+      code: mailError.code,
+      command: mailError.command,
+      responseCode: mailError.responseCode,
+    });
+    return c.json(
+      { error: "Email OTP gagal dikirim. Silakan coba lagi beberapa saat." },
+      503
+    );
+  }
+
   resetOtpStore.set(normalizedEmail, {
     otp,
     expiresAt: Date.now() + 5 * 60 * 1000,
   });
-
-  await sendResetPasswordOtpEmail(normalizedEmail, otp);
   return c.json({ message: "Kode OTP dikirim ke email (berlaku 5 menit)" });
 });
 
