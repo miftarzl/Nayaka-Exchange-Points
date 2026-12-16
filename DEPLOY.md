@@ -53,7 +53,8 @@ WEB_ORIGIN="http://110.232.92.134:3019,http://dev.nayakacloud.com:3019"
 # WAJIB "false" selama diakses lewat http:// (tanpa SSL/HTTPS) agar cookie login tidak ditolak browser!
 COOKIE_SECURE="false"
 
-# Host "db" sesuai nama service PostgreSQL di docker-compose.yml
+# Untuk PostgreSQL lokal di Docker, host "db" sesuai nama service.
+# Untuk Supabase, ganti dengan connection string PostgreSQL dari Dashboard > Connect.
 DATABASE_URL="postgres://postgres:postgres@db:5432/nayaka_exchange"
 
 # SMTP untuk pengiriman OTP (wajib diisi di server; jangan commit apps/api/.env)
@@ -66,7 +67,7 @@ MAIL_DEV_MODE="false"
 AUTH_SECRET="isi-dengan-string-acak-minimal-32-karakter"
 BANK_ENCRYPTION_KEY="isi-dengan-string-acak-minimal-32-karakter"
 ```
-Untuk Gmail, gunakan **App Password**, bukan password login Gmail. `apps/api/.env` tidak dikirim lewat Git; isi kredensial SMTP langsung di VPS sebelum menjalankan container.
+Untuk Gmail, gunakan **App Password**, bukan password login Gmail. `apps/api/.env` tidak dikirim lewat Git; isi kredensial SMTP langsung di VPS sebelum menjalankan container. `DATABASE_URL` Supabase juga harus diatur langsung di file ini pada VPS, bukan di-commit atau di-pull dari Git.
 *(Jika mengubah password PostgreSQL, samakan juga `POSTGRES_PASSWORD` di `.env` root untuk `docker-compose.yml` dan di `DATABASE_URL`.)*
 
 ---
@@ -78,11 +79,29 @@ Build dan jalankan semua container:
 docker compose up -d --build
 ```
 
-Jalankan push schema dan seed database dari dalam container `api`:
+Untuk instalasi baru dengan PostgreSQL lokal, push schema dan buat akun seed:
 ```bash
 docker compose exec api npm run db:push
 docker compose exec api npm run db:seed
 ```
+
+### Memindahkan database yang sudah berisi data ke Supabase
+
+Jangan sekadar mengganti `DATABASE_URL`: database Supabase yang kosong belum berisi akun, wallet, transaksi, atau schema Nayaka. Lakukan cutover dalam maintenance window agar tidak ada transaksi baru saat backup:
+
+1. Pastikan backup PostgreSQL lama tersedia dan dapat dibaca. Contoh membuat dump dari service `db`:
+   ```bash
+   docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-acl' > nayaka-before-supabase.sql
+   ```
+2. Dari Supabase Dashboard, buka **Connect** dan salin URI PostgreSQL. Untuk VPS IPv4-only pilih **Session pooler**; gunakan **Direct connection** jika VPS mendukung IPv6 atau IPv4 add-on. Jangan gunakan Transaction pooler untuk API Nayaka yang berjalan terus-menerus. Simpan URI dan password hanya di tempat aman.
+3. Pulihkan dump ke database Supabase yang masih kosong menggunakan `psql` dari host/VPS atau image PostgreSQL. Pastikan restore selesai tanpa error sebelum mengalihkan aplikasi. Validasi jumlah akun dan total saldo wallet di database lama dan Supabase.
+4. Di VPS, ubah `DATABASE_URL` pada `apps/api/.env` menjadi URI Supabase, lalu jalankan:
+   ```bash
+   docker compose up -d --force-recreate api
+   ```
+5. Verifikasi login, saldo, transaksi, dan endpoint health. Pertahankan database/backup lama sampai seluruh pemeriksaan berhasil dan rollback tidak lagi diperlukan.
+
+Dump penuh membawa schema sekaligus data, jadi **jangan jalankan `db:push` atau `db:seed` sebagai bagian cutover ini**. File `apps/api/.env` diabaikan Git; `git pull` tidak akan memperbarui secret atau `DATABASE_URL` pada VPS.
 
 Cek status & log:
 ```bash
