@@ -22,7 +22,23 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 ## Split-bill receipt OCR
 
-Receipt scanning uses the faster PaddleOCR PP-OCRv6 small multilingual model on a private service alongside the API. Receipt images are sent only to the application's API/OCR service and are removed after processing; the model weights are downloaded on the first OCR-service start.
+Receipt scanning uses the PaddleOCR PP-OCRv6 small multilingual model on a private service alongside the API. Receipt images are sent only to the application's API/OCR service and are removed after processing; the model weights are downloaded on the first OCR-service start.
+
+### Docker Compose deployment
+
+The Compose stack runs PaddleOCR as a private `ocr` service and configures the API to call `http://ocr:8001/ocr`. Set a long random `PADDLE_OCR_API_KEY` in `apps/api/.env`; Compose passes that same key to the API and OCR service. Port 8001 is not published publicly.
+
+Deploy or update the stack from the repository root:
+
+```bash
+sudo docker compose up -d --build
+sudo docker compose ps
+sudo docker compose logs --tail=100 ocr
+```
+
+On first startup, OCR downloads model weights; wait for the `ocr` service health check to pass before scanning receipts.
+
+### Local development
 
 Install Python 3.9 or later and prepare the OCR environment from the repository root:
 

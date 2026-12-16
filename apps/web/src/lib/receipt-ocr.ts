@@ -47,7 +47,7 @@ function extractLastAmount(line: string): { amount: number; index: number } | nu
   const amount =
     Number(integerDigits) + (decimal ? Number(decimal[1]) / 100 : 0);
   const roundedAmount = Math.round(amount);
-  if (!Number.isSafeInteger(roundedAmount) || roundedAmount <= 0) return null;
+  if (!Number.isSafeInteger(roundedAmount) || roundedAmount < 100) return null;
   return { amount: roundedAmount, index: last.index };
 }
 
@@ -109,7 +109,7 @@ function isReceiptMetadata(normalizedLine: string): boolean {
 function getReceiptSummaryKind(
   normalizedLine: string
 ): ReceiptSummaryKind | null {
-  if (/\b(ppn|pb1|pajak|tax|vat)\b/.test(normalizedLine)) return "tax";
+  if (/\b(ppn|pb1|pajak|tax\d*|vat)\b/.test(normalizedLine)) return "tax";
   if (/\b(service|layanan|svc|jasa|tuslah|surcharge)\b/.test(normalizedLine)) {
     return "service";
   }

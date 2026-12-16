@@ -24,9 +24,36 @@ services:
     environment:
       NODE_ENV: production
       PORT: 4000
+      PADDLE_OCR_URL: http://ocr:8001/ocr
     depends_on:
       db:
         condition: service_healthy
+      ocr:
+        condition: service_healthy
+
+  ocr:
+    build:
+      context: .
+      dockerfile: apps/api/ocr/Dockerfile
+    restart: unless-stopped
+    env_file:
+      - ./apps/api/.env
+    volumes:
+      - ocr-models:/root/.paddlex
+    expose:
+      - "8001"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=5)",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10m
 
   web:
     build:
@@ -56,3 +83,4 @@ services:
 
 volumes:
   pgdata:
+  ocr-models:

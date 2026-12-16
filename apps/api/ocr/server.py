@@ -40,6 +40,11 @@ ocr = PaddleOCR(
 inference_lock = threading.Lock()
 
 
+@app.get("/health")
+async def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
 def extract_text(results: Iterable[Any]) -> str:
     lines: list[str] = []
     for result in results:
